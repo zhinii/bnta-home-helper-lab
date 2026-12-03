@@ -7,7 +7,8 @@ export function explorationDoorPose(angle){
  return {position:[DOOR.hinge[0]+DOOR.width/2*Math.cos(a),DOOR.hinge[1],DOOR.hinge[2]-DOOR.width/2*Math.sin(a)],quaternion:[0,Math.sin(a/2),0,Math.cos(a/2)]};
 }
 // Temporary walking access. Never reads or writes robot programs/results.
-export function createExplorationDoor({object,getViewer=()=>null,onChange=()=>{},onBlocked=()=>{}}){
+export function createExplorationDoor({object,fixedOpen=false,getViewer=()=>null,onChange=()=>{},onBlocked=()=>{}}){
+ if(fixedOpen){const apply=()=>{const p=explorationDoorPose(DOOR.openAngle);object.position.fromArray(p.position);object.quaternion.fromArray(p.quaternion);object.updateMatrixWorld(true);};apply();return {sync:apply,reset:apply,toggle:()=>false,step:()=>{},enabled:false,angle:DOOR.openAngle,moving:false,label:'Door stays open'};}
  let enabled=false,angle=0,target=0;
  const apply=()=>{if(!enabled)return;const p=explorationDoorPose(angle);object.position.fromArray(p.position);object.quaternion.fromArray(p.quaternion);object.updateMatrixWorld(true);};
  const clear=(from,to)=>{

@@ -545,3 +545,9 @@ body[data-stage=intro] #panel .intro-note{font-size:14px;line-height:1.4}
  .brief-comparison img{max-height:62px}.brief-comparison span{font-size:11px}
  body[data-stage=intro] #panel .intro-note{display:none}
 }
+/* Visible recording state, separate from camera and saved-point review. */
+.recording-banner{display:grid;gap:.25rem;padding:.65rem .8rem;border:2px solid #147d78;border-radius:10px;background:#eaf8f4;font-size:.875rem;color:#16483f;flex-shrink:0}
+.recording-banner strong{font-size:1rem}.recording-banner span{line-height:1.35}
+.program-count{font-weight:600;color:#146c60}.attempt-note{font-size:.875rem;line-height:1.4}
+
+.attempt-list{display:grid;gap:8px;max-height:45vh;overflow:auto;margin:16px 0}

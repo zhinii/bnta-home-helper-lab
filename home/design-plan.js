@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import {HOME_START,HOME_TASKS,HOME_COLLIDERS} from './world-data.js';
 import {GRIPPER_TYPE} from '../studio/gripper.js';
 
-export const DESIGN_TASK_IDS=Object.freeze(['bin','plant','parcel']);
+export const DESIGN_TASK_IDS=Object.freeze(['parcel','plant','bin']);
 export const PLAN_REACH_DISTANCE=130;
 const copy=value=>structuredClone(value);
 const safeIndex=value=>Number.isInteger(value)&&value>=0&&value<3?value:0;
