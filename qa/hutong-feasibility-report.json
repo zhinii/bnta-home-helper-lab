@@ -1,0 +1,184 @@
+[
+  {
+    "variant": "balanced",
+    "recordedPrecision": "1 cm base positions and 0.1 degree angles",
+    "armLengths": [
+      95,
+      85,
+      20,
+      15
+    ],
+    "parts": 15,
+    "sceneColliders": 122,
+    "validation": "Passed all seven tasks sequentially with the unchanged robot and tool, carrying each actual end pose and completed object state forward.",
+    "negativeChecks": {
+      "waitOnlyTasks": 7,
+      "emptyTool": true,
+      "blockedRoute": true
+    },
+    "outcomes": [
+      {
+        "task": "bin",
+        "moves": 14,
+        "status": "success",
+        "collisions": 0,
+        "drops": 0,
+        "released": true,
+        "destinationSupported": true
+      },
+      {
+        "task": "litter1",
+        "moves": 20,
+        "status": "success",
+        "collisions": 0,
+        "drops": 0,
+        "released": true,
+        "destinationSupported": true
+      },
+      {
+        "task": "litter2",
+        "moves": 18,
+        "status": "success",
+        "collisions": 0,
+        "drops": 0,
+        "released": true,
+        "destinationSupported": true
+      },
+      {
+        "task": "parcel1",
+        "moves": 17,
+        "status": "success",
+        "collisions": 0,
+        "drops": 0,
+        "released": true,
+        "destinationSupported": true
+      },
+      {
+        "task": "parcel2",
+        "moves": 19,
+        "status": "success",
+        "collisions": 0,
+        "drops": 0,
+        "released": true,
+        "destinationSupported": true
+      },
+      {
+        "task": "water1",
+        "moves": 24,
+        "status": "success",
+        "collisions": 0,
+        "drops": 0,
+        "released": true,
+        "destinationSupported": true,
+        "waterDoseAndSpillChecks": true
+      },
+      {
+        "task": "water2",
+        "moves": 23,
+        "status": "success",
+        "collisions": 0,
+        "drops": 0,
+        "released": true,
+        "destinationSupported": true,
+        "waterDoseAndSpillChecks": true
+      }
+    ]
+  },
+  {
+    "variant": "long-shoulder",
+    "recordedPrecision": "1 cm base positions and 0.1 degree angles",
+    "armLengths": [
+      105,
+      75,
+      20,
+      15
+    ],
+    "parts": 15,
+    "sceneColliders": 122,
+    "outcomes": [
+      {
+        "task": "bin",
+        "moves": 14,
+        "elapsed": 57.99999999999735,
+        "collisions": 0,
+        "drops": 0,
+        "water": null
+      },
+      {
+        "task": "litter1",
+        "moves": 20,
+        "elapsed": 84.6000000000134,
+        "collisions": 0,
+        "drops": 0,
+        "water": null
+      },
+      {
+        "task": "litter2",
+        "moves": 18,
+        "elapsed": 79.14166666667572,
+        "collisions": 0,
+        "drops": 0,
+        "water": null
+      },
+      {
+        "task": "parcel1",
+        "moves": 17,
+        "elapsed": 81.00000000001053,
+        "collisions": 0,
+        "drops": 0,
+        "water": null
+      },
+      {
+        "task": "parcel2",
+        "moves": 19,
+        "elapsed": 92.00000000001928,
+        "collisions": 0,
+        "drops": 0,
+        "water": null
+      },
+      {
+        "task": "water1",
+        "moves": 24,
+        "elapsed": 126.00000000004634,
+        "collisions": 0,
+        "drops": 0,
+        "water": {
+          "volume": 1,
+          "capacity": 1,
+          "required": 0.3,
+          "delivered": 0.3,
+          "spilled": 0.1060000000000003,
+          "filled": 1.4059999999999553,
+          "pouring": false,
+          "filling": false,
+          "aimed": false,
+          "stream": null
+        }
+      },
+      {
+        "task": "water2",
+        "moves": 23,
+        "elapsed": 111.0000000000344,
+        "collisions": 0,
+        "drops": 0,
+        "water": {
+          "volume": 1,
+          "capacity": 1,
+          "required": 0.3,
+          "delivered": 0.3,
+          "spilled": 0.12450000000000032,
+          "filled": 0.4244999999999626,
+          "pouring": false,
+          "filling": false,
+          "aimed": false,
+          "stream": null
+        }
+      }
+    ],
+    "negativeChecks": {
+      "waitOnlyTasks": 7,
+      "emptyTool": true,
+      "blockedRoute": true
+    }
+  }
+]

@@ -1,0 +1,117 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.000
+Watch one working robot. Then design your own arm.
+
+2
+00:00:03.000 --> 00:00:06.000
+BEFORE: the empty bin is lying on its side.
+
+3
+00:00:06.000 --> 00:00:09.000
+AFTER: the bin stands upright on the floor, with the gripper clear.
+
+4
+00:00:09.000 --> 00:00:12.000
+BEFORE: the flower pot is on the low table.
+
+5
+00:00:12.000 --> 00:00:15.000
+AFTER: the pot stands upright on the sunny window shelf.
+
+6
+00:00:15.000 --> 00:00:18.000
+BEFORE: the package is outside the closed front door.
+
+7
+00:00:18.000 --> 00:00:21.000
+AFTER: the door is open and the package rests on the indoor shelf.
+
+8
+00:00:21.000 --> 00:00:23.000
+Begin with only the standard base. Your arm is blank.
+
+9
+00:00:23.000 --> 00:00:27.000
+Add your own links and joints. The diagram and 3D arm grow together.
+
+10
+00:00:27.000 --> 00:00:33.000
+Keep the same arm. Check the pot task and adjust its reach if needed.
+
+11
+00:00:33.000 --> 00:00:39.000
+Check the package task too. The diagram and 3D robot change together.
+
+12
+00:00:39.000 --> 00:00:43.000
+Move the robot, then press Record this position.
+
+13
+00:00:43.000 --> 00:00:46.000
+Record Close to hold. Record Open to release.
+
+14
+00:00:46.000 --> 00:00:49.000
+Test your program. If it fails, edit a point or improve your arm.
+
+15
+00:00:49.000 --> 00:00:53.000
+Approach with open jaws. Close around the bin, then lift.
+
+16
+00:00:53.000 --> 00:00:59.000
+Turn the bin upright. Lower it to the floor, open and move clear.
+
+17
+00:00:59.000 --> 00:01:03.000
+FINISHED: the bin is upright and standing without the robot.
+
+18
+00:01:03.000 --> 00:01:08.000
+Grip the pot between the jaws. Lift while keeping it upright.
+
+19
+00:01:08.000 --> 00:01:15.000
+Carry it to the window shelf. Lower it, open and move clear.
+
+20
+00:01:15.000 --> 00:01:19.000
+FINISHED: the pot is supported by the window shelf.
+
+21
+00:01:19.000 --> 00:01:24.000
+Use the closed gripper to push the unlatched door outward.
+
+22
+00:01:24.000 --> 00:01:27.000
+Follow the door’s swing, then move clear.
+
+23
+00:01:27.000 --> 00:01:31.000
+FINISHED: the door is open, ready for the delivery route.
+
+24
+00:01:31.000 --> 00:01:37.000
+Open, approach the package, then close and lift.
+
+25
+00:01:37.000 --> 00:01:45.000
+Carry it inside. Lower it onto the parcel shelf, open and move clear.
+
+26
+00:01:45.000 --> 00:01:49.000
+FINISHED: the package is resting on the indoor shelf.
+
+27
+00:01:49.000 --> 00:01:52.000
+One robot has stood the bin upright.
+
+28
+00:01:52.000 --> 00:01:55.000
+The same arm has placed the pot on the window shelf.
+
+29
+00:01:55.000 --> 00:01:58.000
+And delivered the package. Now design, test and improve your own robot.

@@ -1,0 +1,47 @@
+{
+  "duration": 112,
+  "captioned": true,
+  "audio": false,
+  "chapters": [
+    {
+      "time": 0,
+      "title": "Start blank"
+    },
+    {
+      "time": 4,
+      "title": "Build 3 axes"
+    },
+    {
+      "time": 10,
+      "title": "Program and test parcel"
+    },
+    {
+      "time": 25,
+      "title": "Add wrist pitch"
+    },
+    {
+      "time": 30,
+      "title": "Program and test pot"
+    },
+    {
+      "time": 46,
+      "title": "Add wrist roll"
+    },
+    {
+      "time": 51,
+      "title": "Program and test bin"
+    },
+    {
+      "time": 70,
+      "title": "Adapt retained recordings"
+    },
+    {
+      "time": 77,
+      "title": "Play all continuously"
+    },
+    {
+      "time": 106,
+      "title": "All tasks complete"
+    }
+  ]
+}

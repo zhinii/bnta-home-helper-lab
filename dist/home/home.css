@@ -1,0 +1,547 @@
+:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#263547;background:#eef2f6;font-size:16px;--purple:#137b76;--line:#dce3ea;--muted:#5b6978;--mint:#e9f5ef;--amber:#f9e9ca}*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:58px 42px minmax(0,1fr) 64px;overflow:hidden}button,input{font:inherit}button{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;color:inherit;font-weight:650;cursor:pointer;touch-action:manipulation}button:hover{background:#edf7f5;border-color:#7eb4ac}button:disabled{opacity:.43;cursor:default}button.active,button[aria-pressed=true]{background:#e4f3ef;border-color:var(--purple);color:#12645f;box-shadow:inset 0 0 0 1px var(--purple)}button.primary{background:var(--purple);border-color:var(--purple);color:white}button.danger{color:#a7373e}button:focus-visible,input:focus-visible{outline:3px solid #d69a34;outline-offset:2px}header{display:flex;align-items:center;justify-content:space-between;padding:8px 20px;background:white;border-bottom:1px solid var(--line);gap:12px}.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-size:18px;font-weight:800;white-space:nowrap}.brand small{display:block;font-size:10px;letter-spacing:1.8px;margin-top:2px;color:var(--muted)}.brand-icon{background:var(--purple);width:34px;height:36px;border-radius:9px;color:white;display:flex;align-items:center;justify-content:center;font-size:26px}.brand-icon span{color:#b8e5da}.file-actions{display:flex;gap:8px;align-items:center}.file-actions button{min-height:36px;padding:5px 12px}#saveStatus{font-size:12px;color:var(--muted);max-width:180px}.progress{display:flex;align-items:center;gap:18px;padding:0 20px;background:white;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}#stageTrack{display:flex;gap:5px;flex:1;max-width:330px}#stageTrack span{height:5px;background:#e2e5ec;flex:1;border-radius:5px}#stageTrack span.done{background:var(--purple)}.one-robot{margin-left:auto;color:var(--muted);font-size:12px}main{min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr)}#workspace{grid-column:2;grid-row:1;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:12px;gap:8px}#view{position:relative;min-height:0;border-radius:16px;overflow:hidden;border:1px solid #d4dfe9;background:#e6edf4}canvas{display:block;touch-action:none}#panel{grid-column:1;grid-row:1;background:white;border-right:1px solid var(--line);padding:18px;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:hidden}#panel h1,#panel h2{font-size:24px;line-height:1.15;margin:0 0 8px;letter-spacing:-.6px}#panel h3{font-size:17px;margin:0 0 6px}#panel p{line-height:1.4;margin:0;color:var(--muted)}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--purple);font-weight:800;margin-bottom:8px}.lead{font-size:17px}.muted,.hint{font-size:14px;color:var(--muted);line-height:1.35}.mission-choices,.room-grid,.choices,.choice-row,.smallgrid,.action-row,.button-row,.builder-actions,.part-actions{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.choice-row.three,.smallgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.mission-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.mission-choices button{font-size:13px;padding:9px 4px}.mission-card{background:#f0f6f5;border:1px solid #d4e5df;padding:18px;border-radius:14px;display:flex;flex-direction:column;gap:12px}.mission-icon{width:52px;height:52px;border-radius:14px;background:white;display:grid;place-items:center;font-size:27px}.task-route{display:grid;gap:10px}.route{padding:12px;background:#f4f6f9;border-radius:10px;display:flex;gap:10px;align-items:center;font-size:14px}.route b{display:block;color:var(--muted);font-size:12px}.route span:first-child{width:28px;height:28px;background:var(--amber);color:#77551c;border-radius:50%;display:grid;place-items:center;font-weight:750;flex:none}.route:last-child span:first-child{background:#d7eee3;color:#267459}.tip{padding:12px;border-radius:10px;background:var(--mint);font-size:14px;line-height:1.4}.room-grid button{font-size:14px}.view-toolbar{position:absolute;z-index:2;top:10px;right:10px;display:flex;gap:6px}.view-toolbar button{font-size:12px;min-height:34px;padding:5px 10px;box-shadow:0 2px 6px #1729470a}#contextBar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:0 8px;font-size:13px}#contextTitle{font-weight:750;flex:none}#contextText{color:var(--muted);text-align:right}#sceneHint{position:absolute;bottom:8px;left:9px;font-size:11px;color:#586c80;background:#ffffffbd;padding:5px 7px;border-radius:6px;pointer-events:none}#sceneMessage{position:absolute;left:12px;right:12px;bottom:40px;text-align:center;font-size:14px;font-weight:600;color:#25595b;background:#fffffff2;border-radius:10px;padding:8px;display:none}#sceneMessage:not(:empty){display:block}#referenceChoices{position:absolute;left:12px;bottom:34px;z-index:2;display:flex;gap:5px}#referenceChoices:empty{display:none}#referenceChoices button{font-size:12px;min-height:32px;padding:5px 8px}#markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}.marker{position:absolute;transform:translate(-50%,-100%);border-radius:20px;white-space:nowrap;background:white;box-shadow:0 3px 12px #23354b24;border:2px solid #b6802c;color:#77551c;font-size:12px;font-weight:700;padding:5px 9px}.marker.target{border-color:#318772;color:#256c5c}.marker.room{border:0;background:#ffffffbb;color:#53687b;font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:4px 7px}footer{background:white;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:9px 20px;gap:12px}footer p{margin:0;text-align:center;font-size:13px;color:var(--muted);flex:1}footer .primary{min-width:150px}#toast{position:fixed;bottom:76px;left:50%;transform:translate(-50%,16px);padding:10px 18px;border-radius:10px;background:#263547;color:white;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;z-index:10;transition:.15s}#toast.show{opacity:1;transform:translate(-50%,0)}#loading{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#eef3f7;font-weight:650}.tabs,.segmented,.builder-tabs{display:flex;gap:5px}.tabs button,.segmented button,.builder-tabs button{flex:1;padding:7px 5px;font-size:14px}.section-nav,.part-nav,.selection-nav,.selection-row{display:flex;align-items:center;gap:8px}.section-nav strong,.part-nav strong,.selection-nav strong,.selection-row span{flex:1;text-align:center;font-size:14px}.section-nav button,.part-nav button,.selection-nav button,.selection-row button{min-width:42px;padding:5px;font-size:14px}.field-row,.fields,.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:650}input[type=number]{width:100%;min-width:0;min-height:38px;padding:7px;border:1px solid #ccd6df;border-radius:8px;color:#263547;background:white}input[type=range]{width:100%;accent-color:var(--purple);margin:6px 0;min-height:24px}input[aria-invalid=true]{border-color:#b74444}.error,.field-error,.builder-message{color:#9e303b;background:#fff0f1;font-size:13px;line-height:1.35;border-radius:8px;padding:8px}.error:empty,.field-error:empty,.builder-message:empty{display:none}.status,.builder-status{font-size:13px;padding:8px;border-radius:8px;background:var(--mint);color:#27624b}.status.bad,.builder-status.bad{background:#fff1de;color:#856225}.builder-content{display:flex;flex-direction:column;gap:10px}.builder-content button{font-size:13px}.builder-section{display:flex;flex-direction:column;gap:9px}.drive-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.drive-pad button{font-size:14px;padding:8px 5px}.movement-step{display:flex;align-items:center;gap:8px;font-size:13px}.movement-step span{flex:1;color:var(--muted)}.movement-step button{min-height:32px;padding:4px 10px;font-size:13px}.record-row{display:grid;grid-template-columns:1fr auto;gap:8px}.program-count{font-size:13px;color:var(--muted)}.move-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.move-grid button{height:49px;font-size:12px;padding:5px 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.move-grid button b{display:block;font-size:15px}.move-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.move-actions button{font-size:13px}.page-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}.page-nav button{min-height:32px;padding:4px 9px;font-size:13px}.run-card{background:#f0f6f5;border:1px solid #cfe2dc;border-radius:12px;padding:16px;display:grid;gap:12px}.run-card.success{background:var(--mint);border-color:#c7e7d7}.run-progress{height:8px;border-radius:8px;background:#dfe3ec;overflow:hidden}.run-progress span{display:block;height:100%;background:var(--purple)}.checks{display:grid;gap:7px;font-size:14px}.check{display:flex;gap:8px;color:var(--muted)}.check.done{color:#237354}.result-grid{display:grid;gap:8px}.result-item{border:1px solid #cbe4d7;background:#edf8f1;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px}.result-item span{color:#348565;font-size:23px}.result-item b{font-size:15px}.full{width:100%}.hidden{display:none!important}
+@media(max-height:760px) and (min-width:761px){#panel{padding:13px;gap:9px}#panel h2{font-size:22px}.mission-card{padding:13px;gap:9px}.mission-icon{width:40px;height:40px;font-size:24px}.run-card{padding:12px;gap:9px}.builder-content,.builder-section{gap:7px}button{min-height:38px}.tip{padding:9px}}
+@media(max-width:760px){body{grid-template-rows:48px 34px minmax(0,1fr) 56px}.brand{font-size:15px;gap:6px}.brand small{font-size:8px;letter-spacing:1px}.brand-icon{width:28px;height:30px;font-size:22px}header{padding:5px 10px}.file-actions{gap:4px}.file-actions button{font-size:12px;min-height:32px;padding:4px 8px}#saveStatus{display:none}.progress{padding:0 10px;gap:10px;font-size:12px}.one-robot{display:none}#stageTrack{max-width:150px}main{display:flex;flex-direction:column;min-height:0}#workspace{padding:6px 8px 3px;flex:1;min-height:120px;grid-template-rows:minmax(0,1fr)}#contextBar{display:none}#panel{border-right:0;border-top:1px solid var(--line);padding:10px 12px;flex:none;height:310px;gap:8px}body[data-stage=intro] #panel{height:320px}body[data-stage=explore] #panel{height:300px}body[data-stage=base] #panel{height:260px}body[data-stage=arm] #panel{height:340px}body[data-stage=tool] #panel{height:330px}body[data-stage=program] #panel{height:320px}#panel h2{font-size:21px;margin:0 0 5px}#panel h3{font-size:16px}#panel p{font-size:14px}.eyebrow{font-size:10px;margin-bottom:5px}.mission-card{padding:12px;gap:8px}.mission-icon{display:none}.task-route{grid-template-columns:1fr 1fr;gap:7px}.route{padding:8px;font-size:12px;gap:6px}.route span:first-child{width:24px;height:24px}.tip{font-size:12px;padding:8px}.lead{font-size:15px}.mission-choices button{min-height:34px;padding:5px;font-size:12px}.room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.room-grid button{font-size:12px;min-height:34px;padding:5px 3px}.view-toolbar{top:6px;right:6px;gap:4px}.view-toolbar button{min-height:30px;padding:4px 7px;font-size:11px}#sceneHint{font-size:10px;bottom:5px;left:5px;padding:3px 4px}.marker{font-size:10px;padding:3px 6px}.marker.room{font-size:9px}footer{padding:7px 10px;gap:8px}footer button{min-height:38px;font-size:13px;padding:7px 11px}footer .primary{min-width:118px}footer p{font-size:11px;line-height:1.2}#toast{bottom:64px;font-size:13px;padding:8px 12px}.tabs button{min-height:34px;font-size:13px}.run-card{padding:12px;gap:9px}.checks{font-size:13px;gap:5px}.field-row,.fields,.field-grid{gap:6px}input[type=number]{min-height:34px;padding:5px}label{font-size:12px}.builder-content,.builder-section{gap:7px}.builder-content button{min-height:34px;font-size:12px;padding:5px 7px}.drive-pad button{min-height:38px;font-size:12px}.record-row button{min-height:38px;font-size:13px}.move-grid button{height:42px;min-height:42px}.move-actions button{min-height:32px;font-size:12px;padding:5px}.run-card h3{font-size:18px!important}#referenceChoices{left:7px;bottom:27px;gap:4px}#referenceChoices button{min-height:28px;font-size:11px;padding:4px 6px}}
+@media(max-width:760px) and (max-height:680px){body{grid-template-rows:44px 30px minmax(0,1fr) 50px}.brand small{display:none}#panel,body[data-stage=intro] #panel,body[data-stage=explore] #panel,body[data-stage=arm] #panel,body[data-stage=tool] #panel,body[data-stage=program] #panel{height:268px;padding:7px 10px;gap:5px}body[data-stage=base] #panel{height:220px}#panel h2{font-size:18px;margin-bottom:3px}#panel p{font-size:12px;line-height:1.25}.mission-card{padding:8px;gap:5px}.eyebrow{font-size:9px;margin-bottom:3px}.task-route{gap:5px}.route{font-size:11px;padding:6px}.route b{font-size:10px}.tip{font-size:11px;padding:6px}.mission-choices button{font-size:11px;min-height:30px;padding:3px}.tabs button{min-height:30px;padding:4px;font-size:12px}.drive-pad{gap:5px}.drive-pad button{min-height:34px;padding:5px;font-size:11px}.movement-step{font-size:11px}.movement-step button{min-height:28px;font-size:11px}.record-row button{min-height:34px;font-size:12px}.program-count{font-size:11px}.hint{font-size:11px}.builder-content,.builder-section{gap:5px}.builder-content button{min-height:30px;padding:4px 6px;font-size:11px}input[type=number]{min-height:30px;padding:3px 5px}input[type=range]{margin:0;min-height:20px}.run-card{padding:8px;gap:7px}.checks{font-size:11px}.move-grid{gap:4px}.move-grid button{height:34px;min-height:34px;font-size:10px;line-height:1.1}.move-grid button b{font-size:12px}.move-actions button{min-height:29px;padding:3px;font-size:11px}.page-nav{font-size:11px}.page-nav button{min-height:28px;font-size:11px}.status,.builder-status,.error,.field-error,.builder-message{font-size:11px;padding:5px}.result-item{padding:8px}.result-item b{font-size:13px}}
+.choice-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}.selection-row strong{flex:1;text-align:center;font-size:13px}.builder-properties{display:flex;flex-direction:column;gap:7px}.builder-content .choice-row.three button{padding-left:4px;padding-right:4px}.graphics-note{position:absolute;left:10px;top:10px;z-index:2;background:#ffffffe6;padding:5px 8px;border-radius:8px;font-size:11px;color:#466763;pointer-events:none}#view svg{display:block;touch-action:none}body[data-stage=tool] #jobView{display:none}
+@media(max-width:760px){.graphics-note{top:42px;font-size:10px;padding:3px 6px}.builder-properties{gap:5px}body[data-stage=tool] #panel>div:first-child p{font-size:12px}.selection-row strong{font-size:12px}}
+@media(max-width:760px) and (max-height:680px){.builder-properties{gap:3px}.selection-row strong{font-size:11px}.builder-tool .builder-status{font-size:10px;padding:4px;line-height:1.2}body[data-stage=tool] #panel>div:first-child p{display:none}}
+.choice-card strong,.choice-card span{display:block}.choice-card strong{font-size:15px;margin-bottom:7px}.choice-card span{font-weight:400;font-size:13px;line-height:1.35}.choice-card{padding:14px 10px;text-align:left}.builder-base .builder-hint{margin-top:4px!important}
+@media(max-width:760px){.choice-card strong{font-size:13px;margin-bottom:5px}.choice-card span{font-size:12px}.builder-base .choice-card{padding:9px}.builder-base .builder-hint{font-size:12px!important}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=explore] #panel,body[data-stage=program] #panel{height:294px}.room-grid button{min-height:30px}#measure{min-height:30px;font-size:12px;padding:4px 8px}.choice-card strong{font-size:12px}.choice-card span{font-size:11px}.builder-base .choice-card{padding:7px}}
+@media(max-width:760px){body[data-stage=program] #panel{height:352px}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=program] #panel{height:310px}}
+@media(max-width:760px){body[data-stage=test] #panel,body[data-stage=complete] #panel{height:352px}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=test] #panel,body[data-stage=complete] #panel{height:310px}}
+
+/* Hutong lesson: the active decision stays beside the scene; mission details
+   replace one another rather than accumulating into a scrolling dashboard. */
+:root{--ink:#213c49;--muted:#556975;--line:#d9e4e4;--mint:#e8f5ef;--amber:#f6e5d2;color:var(--ink);background:#edf2f3}
+main{grid-template-columns:clamp(320px,27vw,370px) minmax(0,1fr)}
+header{box-shadow:0 1px 0 #17394a05}
+.brand{letter-spacing:-.35px}.brand small{letter-spacing:1.15px;font-weight:650}
+.brand-icon{border-radius:10px 10px 5px 5px;background:#147d78}
+#view{background:#e5eeee;border-color:#cddddd;box-shadow:0 4px 20px #244b5808}
+#panel{gap:10px;padding:16px}
+#panel h2{font-weight:760;letter-spacing:-.5px}
+.eyebrow{letter-spacing:1.1px;color:#a05e35}
+.mission-choices{gap:6px}.mission-choices button{font-size:14px;line-height:1.2;min-height:42px}
+.task-choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.task-choices button{min-width:0;min-height:36px;padding:6px 5px;font-size:13px;line-height:1.2}
+.task-choices button.active{background:#f7eadf;border-color:#b87848;color:#8c4d29;box-shadow:inset 0 0 0 1px #b87848}
+.mission-status{font-size:13px;color:#49636d;line-height:1.3;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mission-status strong{color:#13766c}.mission-status small{font-size:12px}
+.mission-status>span{min-width:0;flex:1;text-align:center;padding:6px 4px;border-radius:7px;background:#eef3f2;font-size:12px}
+.mission-status>span.active{color:#12645f;background:#ddf0e9;font-weight:750}
+.record-row{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:6px}
+.record-row button{min-width:0;padding:7px 5px;font-size:13px;line-height:1.2}
+.record-row button:first-child:nth-last-child(2){grid-column:span 2}
+.mission-card{padding:14px;gap:10px}
+.task-route{gap:8px}.route{padding:10px}
+.water-meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px 10px;border:1px solid #c8e4e8;border-radius:10px;background:#edf8fb;font-size:13px;color:#295f6a}
+.water-meter>div{display:flex;justify-content:space-between;gap:8px}
+.water-meter progress{width:100%;height:9px;border:0;border-radius:10px;overflow:hidden;accent-color:#3a9ca8}
+.water-meter progress::-webkit-progress-bar{background:#d3e7eb}.water-meter progress::-webkit-progress-value{background:#3a9ca8}
+.water-meter progress::-moz-progress-bar{background:#3a9ca8}
+.lesson-source{font-size:12px;line-height:1.3;color:#526a74}
+.lesson-source a,a.lesson-source{color:#256f70;text-decoration:underline;text-underline-offset:3px}
+button.lesson-source{align-self:flex-start;min-height:28px;padding:2px 0;border:0;background:transparent;color:#256f70;text-decoration:underline;text-underline-offset:3px}
+.place-dialog{width:min(550px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:22px;border:1px solid #b9cfce;border-radius:16px;color:var(--ink);box-shadow:0 20px 70px #15394333}
+.place-dialog::backdrop{background:#19343d88}.place-dialog h2{margin:0 0 12px;font-size:23px;line-height:1.15}
+.place-dialog p{margin:0 0 12px;font-size:15px;line-height:1.45}.place-dialog a{color:#126d68;text-underline-offset:3px}
+.place-dialog button{margin-top:4px;width:100%}
+#referenceChoices{max-width:calc(100% - 24px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#referenceChoices:empty{display:none}#referenceChoices button{min-width:0;white-space:nowrap;font-size:13px}
+#sceneHint{color:#49616b}.graphics-note{color:#406760;top:auto;bottom:34px}
+body[data-stage=tool] .graphics-note{bottom:72px}
+.marker{max-width:190px;overflow:hidden;text-overflow:ellipsis}.marker.room{font-size:11px;letter-spacing:.5px}
+.run-card p{overflow-wrap:anywhere}.result-grid{gap:6px}.result-item{padding:9px 11px}
+.builder-selection-label{display:flex;flex-direction:column;gap:2px}.builder-selection-label small{font-size:12px;font-weight:450;color:var(--muted)}
+.builder-content .builder-selection-label strong{font-size:14px}
+button,input[type=number]{transition:background-color .12s,border-color .12s}
+button:focus-visible,input:focus-visible{outline:3px solid #ca7a35;outline-offset:2px}
+@media(min-width:761px) and (max-height:760px){
+  body{grid-template-rows:54px 36px minmax(0,1fr) 60px}
+  #panel{padding:13px;gap:8px}#panel h2{font-size:22px;margin-bottom:5px}
+  .mission-card{padding:12px;gap:8px}.route{padding:9px}.tip{padding:9px}
+  .mission-choices button{min-height:38px}.task-choices button{min-height:34px}
+}
+@media(max-width:760px){
+  main{display:flex}.brand{font-size:15px}.brand small{font-size:9px;letter-spacing:.5px}
+  #panel{padding:10px 12px;gap:7px}
+  body[data-stage=intro] #panel{height:370px}body[data-stage=explore] #panel{height:340px}
+  body[data-stage=base] #panel{height:260px}body[data-stage=arm] #panel{height:340px}
+  body[data-stage=tool] #panel{height:330px}body[data-stage=program] #panel{height:396px}
+  body[data-stage=test] #panel,body[data-stage=complete] #panel{height:360px}
+  .mission-choices button{font-size:13px;min-height:35px;padding:6px 4px}
+  .task-choices button{min-height:32px;font-size:12px;padding:5px 3px}
+  .mission-card{padding:10px;gap:8px}.route{padding:8px}.mission-status{font-size:12px}
+  .lesson-source{font-size:11px}.water-meter{padding:7px 8px;font-size:12px;gap:4px}
+  button.lesson-source{min-height:24px}.place-dialog{padding:16px}.place-dialog h2{font-size:20px}.place-dialog p{font-size:14px;line-height:1.35;margin-bottom:10px}
+  #referenceChoices{left:7px;bottom:27px;max-width:calc(100% - 14px);gap:4px}
+  #referenceChoices button{font-size:12px;min-height:30px;padding:4px 7px}
+  .view-toolbar{max-width:calc(100% - 12px);gap:4px}.view-toolbar button{font-size:11px;padding:4px 6px}
+  .graphics-note{top:auto;bottom:27px}body[data-stage=tool] .graphics-note{bottom:64px}
+}
+@media(max-width:760px) and (max-height:680px){
+  #workspace{min-height:94px}
+  #panel,body[data-stage=arm] #panel,body[data-stage=tool] #panel{height:285px;padding:7px 9px;gap:5px}
+  body[data-stage=intro] #panel{height:320px}body[data-stage=explore] #panel{height:315px}
+  body[data-stage=intro] #panel{gap:3px}
+  body[data-stage=intro] .mission-card{gap:4px;padding:7px 8px}
+  body[data-stage=base] #panel{height:248px}body[data-stage=program] #panel{height:320px}
+  body[data-stage=test] #panel,body[data-stage=complete] #panel{height:320px}
+  .mission-choices button{font-size:12px;min-height:31px;padding:4px 3px}
+  .task-choices button{font-size:11px;min-height:28px;padding:4px 2px}
+  .mission-card{padding:8px;gap:5px}.route{padding:6px;font-size:11px}
+  .mission-status{font-size:11px}.lesson-source{font-size:10px;line-height:1.2}
+  .mission-status>span{font-size:11px;padding:4px 3px}.record-row button{font-size:11px;padding:5px 3px}
+  .water-meter{font-size:11px;padding:5px 7px;gap:3px}
+  .builder-content .builder-selection-label strong{font-size:12px}.builder-selection-label small{font-size:10px}
+  #referenceChoices button{font-size:11px;min-height:28px;padding:3px 6px}
+}
+@media(prefers-reduced-motion:reduce){button,input,#toast{transition:none}}
+
+.move-time{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.move-time input{width:74px;flex:none}
+/* Student hierarchy: one prominent action, quiet camera tools, readable labels. */
+:root{--line:#d8dfdf;--muted:#53636b;background:#e8eeee;color:#233b43}header{height:100%}.progress{color:#45616a}#stageTrack{max-width:220px}#panel{gap:14px;padding:20px;background:#fbfcfc}#panel h2{font-size:25px;letter-spacing:-.6px}.view-toolbar{background:#fffffff2;border:1px solid #dae2e2;border-radius:12px;padding:4px;gap:2px}.view-toolbar button{border-color:transparent;background:transparent;box-shadow:none;font-size:13px}.view-toolbar button[aria-pressed=true]{background:#d8eeea;box-shadow:none;border-color:#84b9b0}.mission-choices button{border-radius:8px;border-bottom-width:3px}.task-choices button{background:#fffaf0}.task-choices button.active{background:#f7e9ce;border-color:#b38237}.tabs{border-bottom:1px solid var(--line);padding-bottom:7px}.tabs button{border:0;box-shadow:none;background:transparent}.tabs button.active{background:#deefeb}.builder-selection{background:#edf2f3;padding:6px;border-radius:9px}.builder-actions button.danger{background:transparent;border-color:transparent}.tip{border-left:3px solid #72a89d;border-radius:4px}.mission-card{background:#fff;border-color:#d6e1de;box-shadow:0 4px 14px #233b4306}.marker{font-size:13px;box-shadow:0 3px 10px #172e3930}.sequence-scrub{font-size:13px;gap:0}.sequence-scrub input{margin:0}.graphics-note{display:none}#sceneHint{font-size:12px;background:#fffffff0}#contextBar{font-size:14px}.record-row button.primary{box-shadow:0 3px 8px #147d7820}.error{border-left:3px solid #b64737}button#repairStart{color:#9f3d30;border-color:#ce8b80}.base-choices strong{font-size:16px}.base-choices span{font-size:14px}#referenceChoices{bottom:38px}#view{background:#e8eeee}
+@media(max-width:760px){#panel{padding:10px 12px;gap:8px}#panel h2{font-size:22px}.view-toolbar{top:5px;right:5px;left:5px;justify-content:center}.view-toolbar button{font-size:12px;padding:5px;min-height:32px}.marker{font-size:12px}.sequence-scrub{font-size:12px}#sceneHint{font-size:11px}.mission-choices button,.task-choices button,.builder-content button{font-size:13px}body[data-stage=program] #panel{height:355px}#panel p{font-size:14px}.base-choices strong{font-size:14px}.base-choices span{font-size:13px}}
+@media(max-width:760px) and (max-height:680px){#panel,body[data-stage=intro] #panel,body[data-stage=explore] #panel,body[data-stage=arm] #panel,body[data-stage=tool] #panel{height:288px;gap:5px}body[data-stage=program] #panel{height:325px}#panel h2{font-size:19px}#panel p,.tip,.hint{font-size:12px}.mission-choices button,.task-choices button,.builder-content button{font-size:12px}.view-toolbar button{font-size:11px;padding:3px}#workspace{min-height:100px}.base-choices span{font-size:12px}.builder-selection{padding:3px}.sequence-scrub{font-size:11px}.sequence-scrub input{min-height:18px}.marker{font-size:11px}}
+
+#referenceChoices{right:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px}#referenceChoices button{min-width:0;padding:4px;font-size:12px}.move-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.move-actions button{padding:5px 3px;font-size:12px}
+@media(max-width:760px){#referenceChoices{left:7px;right:7px;bottom:8px;gap:3px}#referenceChoices button{font-size:11px;padding:3px 1px}body[data-stage=tool] #sceneHint{display:none}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=tool] #panel{height:260px}body[data-stage=program] #panel{height:300px;gap:4px}.move-actions button{min-height:30px;font-size:11px}.tabs{padding-bottom:4px}#sceneHint{max-width:calc(100% - 12px);font-size:10px}}
+
+@media(max-width:760px) and (min-height:681px){body[data-stage=program] #panel{height:372px}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=base] #panel:has(.error){height:285px}}
+
+#referenceChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Audit: visible status and compact, reversible program editing. */
+.builder-status.invalid,.builder-message.bad{background:#fff0e9;color:#943c2c;border-left:3px solid #b64737}
+#referenceChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+#undoMoves{min-height:30px;padding:3px 8px;font-size:12px;align-self:flex-start}
+.marker{max-width:230px}
+@media(max-width:760px) and (max-height:680px){#undoMoves{min-height:26px;font-size:11px}.move-grid button{height:30px;min-height:30px}.move-grid{gap:3px}.move-actions button{min-height:28px}}
+
+.move-time label{flex:1}.move-time input{width:64px}.move-time #undoMoves{align-self:center;min-height:30px}
+@media(max-width:760px) and (max-height:680px){.move-time{gap:5px}.move-time label{font-size:11px}.move-time input{width:56px}.move-time #undoMoves{min-height:28px}}
+@media(max-width:760px) and (max-height:680px){
+ body[data-stage=tool] #panel{height:270px}
+ .result-item{padding:7px 8px}.result-item span{font-size:18px;line-height:1}.result-item b{font-size:13px;line-height:1.2}
+}
+@media(max-width:760px){#toast{top:86px;bottom:auto;left:12px;right:12px;max-width:none;transform:none}}
+/* Observation and fixed-tool choices stay in the current step. */
+#ideaNote{font:inherit;font-size:16px;width:100%;min-height:78px;resize:none;border:1px solid #b8cbca;border-radius:9px;padding:10px;color:var(--ink);background:#fff}
+#ideaNote:focus-visible{outline:3px solid #d69a34;outline-offset:2px}
+.found-ideas{display:flex;gap:6px;flex-wrap:wrap}.found-ideas button{font-size:13px;min-height:34px;padding:5px 8px}.found-ideas button span{color:#147d78}
+.tool-choice-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tool-choice-list button{display:flex;flex-direction:column;gap:8px;text-align:left;min-width:0;padding:12px 8px}.tool-choice-list b{font-size:15px;line-height:1.2}.tool-choice-list span{font-weight:400;font-size:14px;line-height:1.35}
+#panel:has(.tool-choice-list) .action-row{display:grid;grid-template-columns:1fr 1fr auto;gap:5px}#panel:has(.tool-choice-list) .action-row button{font-size:13px;padding:7px}
+.section-nav{display:flex;justify-content:space-between;align-items:center;gap:6px}.section-nav b{font-size:14px}.section-nav button{font-size:13px;padding:6px 10px}
+#toolAngle{float:right;font-weight:700}#panel:has(#toolTest)>label{font-size:15px}.quiet{background:transparent;border-color:transparent;color:#80544a;align-self:flex-start;font-size:13px}
+#panel:has(.builder-tool) .builder-actions{display:flex;gap:4px}#panel:has(.builder-tool) .builder-actions button{flex:1;min-width:0;padding:4px 3px}
+@media(max-width:760px){body[data-stage=intro] #panel{height:290px}.tool-choice-list button{padding:9px 7px;gap:6px}.tool-choice-list b{font-size:14px}.tool-choice-list span{font-size:13px}.found-ideas button{font-size:12px}body[data-stage=tool] #panel:has(.tool-choice-list){height:300px}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=intro] #panel{height:276px}body[data-stage=intro] #panel:has(#ideaNote){height:238px}body[data-stage=tool] #panel:has(.tool-choice-list){height:270px}.tool-choice-list button{padding:8px 6px}.tool-choice-list span{font-size:12px;line-height:1.25}#panel:has(.tool-choice-list) .action-row button{font-size:12px;min-height:32px;padding:5px}#panel:has(.tool-choice-list) .choice-row button{font-size:12px;min-height:32px;padding:5px}.found-ideas button{font-size:11px;min-height:28px}.section-nav button,#backToTools{min-height:32px;font-size:12px}.quiet{min-height:28px;padding:4px 7px}}
+/* A usable continuation path even when a small 3D object is hard to tap. */
+.observation-fields{display:grid;gap:10px}.observation-fields label{display:grid;gap:5px;font-size:14px}
+#objectName{font:inherit;font-size:16px;min-height:40px;width:100%;border:1px solid #b8cbca;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
+.observation-error{font-size:13px!important;line-height:1.3;color:#943c2c;margin:0!important}.observation-error:empty,.found-ideas:empty{display:none}
+#panel:has(.observation-fields) .action-row{display:grid;grid-template-columns:1.4fr 1fr;gap:7px}#panel:has(.observation-fields) .action-row button{font-size:13px;padding:6px}
+#anotherIdea{font-size:13px;min-height:32px;padding:5px 8px;align-self:flex-start}
+@media(max-width:760px) and (max-height:680px){body[data-stage=intro] #panel:has(#objectName){height:290px}.observation-fields{gap:5px}.observation-fields label{font-size:12px}#objectName{min-height:34px;padding:6px 8px}#panel:has(.observation-fields) #ideaNote{min-height:60px;padding:7px}#panel:has(.observation-fields) .action-row button{font-size:12px;min-height:32px}.observation-error{font-size:12px!important}}
+
+/* Camera controls stay separate from robot programming. */
+#walkControls{position:absolute;z-index:4;left:12px;bottom:12px;background:#fffffff2;border:1px solid #c9d9d5;border-radius:12px;padding:8px;box-shadow:0 2px 12px #1b3d4a16;display:flex;flex-direction:column;gap:5px;align-items:flex-start;user-select:none}
+.walk-buttons{display:flex;align-items:center;gap:6px}
+#walkControls button{min-height:44px;padding:9px 13px;font-size:14px;touch-action:none}
+#walkControls [data-walk=forward]{background:var(--purple);color:white;border-color:var(--purple)}
+#walkControls [data-walk=forward]:hover{background:#116c68}
+#walkControls button.walking{background:#0d514e;color:white;box-shadow:inset 0 2px 5px #0004;border-color:#0d514e}
+#walkControls small,[data-walk-status]{font-size:12px;color:#465c61;line-height:1.2;padding:0 2px}
+[data-walk-status]:empty{display:none}[data-walk-status]:not(:empty)+small{display:none}
+.look-options{position:relative;font-size:12px;color:#40585c}
+.look-options summary{cursor:pointer;padding:10px 5px;min-height:44px;display:flex;align-items:center;border-radius:7px;list-style:none}
+.look-options summary::-webkit-details-marker{display:none}.look-options summary:focus-visible{outline:3px solid #d69a34}
+.look-options[open] summary{background:#e4f3ef}
+.look-options label{position:absolute;bottom:52px;right:0;width:180px;border-radius:10px;padding:12px;background:white;box-shadow:0 3px 18px #16352c33;border:1px solid #c9d9d5;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.look-options input{width:100%;margin:0;min-height:30px}
+#miniMap{position:absolute;right:12px;bottom:12px;width:168px;z-index:3;background:#ffffffed;border:1px solid #d2ddda;box-shadow:0 2px 12px #1b3d4a16;border-radius:12px;padding:8px;pointer-events:none}
+#miniMap svg{width:100%;height:auto;display:block}.map-heading{display:flex;flex-direction:column;gap:3px;margin-bottom:4px;font-size:12px}.map-location{font-weight:750}.map-key{font-size:10px;color:#56706d}.map-key i,.map-key b{display:inline-block;width:7px;height:7px;background:#147d78;border-radius:50%}.map-key b{background:#b97525;border-radius:1px}
+#miniMap[hidden],#walkControls[hidden]{display:none}body[data-camera=walk] #sceneHint{bottom:auto;top:12px;left:12px;max-width:calc(100% - 250px);font-size:12px}body[data-camera=walk] #sceneMessage{bottom:100px;right:195px}body[data-camera=walk] canvas{cursor:grab}body[data-camera=walk] canvas:active{cursor:grabbing}
+#lookReticle,#mouseLookHelp{display:none;pointer-events:none;position:absolute;z-index:5}
+#lookReticle{left:50%;top:50%;width:8px;height:8px;border:2px solid white;border-radius:50%;box-shadow:0 0 2px 1px #152c37;transform:translate(-50%,-50%)}
+#mouseLookHelp{top:12px;left:12px;padding:7px 10px;background:#213b42e8;color:white;border-radius:8px;font-size:12px;max-width:calc(100% - 180px)}
+body[data-view-input=locked] #lookReticle,body[data-view-input=locked] #mouseLookHelp{display:block}body[data-view-input=locked] #sceneHint{display:none}body[data-view-input=locked] canvas{cursor:none}
+@media(max-width:760px){#miniMap{width:105px;right:6px;bottom:6px;padding:5px;border-radius:8px}.map-heading{font-size:10px;gap:1px;margin-bottom:1px}.map-key{font-size:8px}#walkControls{left:6px;bottom:6px;padding:5px;gap:5px;border-radius:8px}#walkControls button{font-size:13px;min-height:44px;padding:8px 10px}#walkControls [data-mouse-look]{display:none}.walk-buttons{gap:4px}.look-options summary{padding:8px 4px;font-size:11px}#walkControls small,[data-walk-status]{font-size:11px;max-width:220px}body[data-camera=walk] #sceneHint{top:49px;left:6px;max-width:calc(100% - 120px);font-size:11px;padding:4px}body[data-camera=walk] #sceneMessage{bottom:90px;right:116px;font-size:12px;padding:5px}}
+@media(pointer:coarse){#walkControls [data-mouse-look]{display:none}}
+@media(max-width:760px) and (max-height:680px){#miniMap{width:88px}.map-key{display:none}.map-heading{font-size:9px}body[data-camera=walk] #sceneHint{top:45px;max-width:calc(100% - 105px);font-size:10px}}
+
+#exploreDoor{color:#12645f;border:1px solid #76a79f!important;background:#edf7f4!important}#exploreDoor[hidden]{display:none!important}
+@media(min-width:761px){body[data-stage=intro][data-camera=walk] #sceneHint,body[data-stage=explore][data-camera=walk] #sceneHint{max-width:calc(100% - 370px)}}
+
+/* Fixed tools: all choices and the current object's instructions stay visible. */
+.tool-guidance{background:#eaf3ef;border-left:3px solid #498a79;padding:10px 12px;border-radius:5px}
+.tool-guidance>b{font-size:14px;line-height:1.3}.tool-guidance p{margin:4px 0 0!important;font-size:14px!important;line-height:1.35}
+.tool-choice-list button{gap:5px}.tool-choice-list button[aria-pressed=true]{background:#e1f0ea;border-color:#2c7e6d}
+@media(max-width:760px){body[data-stage=tool] #panel:has(.tool-choice-list){height:288px;gap:7px}.tool-guidance{padding:7px 9px}.tool-guidance>b,.tool-guidance p{font-size:13px!important}.tool-choice-list button{min-height:68px}.tool-choice-list span{font-size:12px}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=tool] #panel:has(.tool-choice-list){height:248px;gap:5px}.tool-guidance{padding:6px 8px}.tool-guidance>b,.tool-guidance p{font-size:12px!important}.tool-choice-list button{min-height:60px;gap:4px}.tool-choice-list b{font-size:13px}}
+
+/* Keep floor placement unobstructed; its instruction never intercepts a tap. */
+#sceneMessage{pointer-events:none}
+body[data-placing=true] #walkControls{display:none}
+body[data-placing=true][data-camera=walk] #sceneMessage{bottom:12px}
+@media(max-width:760px){#walkControls .look-options{display:none}}
+@media(max-width:360px){header{gap:5px;padding-inline:8px}.brand{font-size:14px}.file-actions button{padding-inline:6px}.file-actions{gap:3px}}
+/* The teaching view must reserve room for its hint or validation error. */
+@media(max-width:760px) and (min-height:681px){body[data-stage=program] #panel{height:410px}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=program] #panel:has(#programError:not(:empty)){height:325px}}
+/* Task progress is also explicit navigation back to completed programs. */
+.mission-status{gap:4px}.mission-status>button{flex:1;min-width:0;font-size:11px;padding:6px 2px;min-height:34px;border-radius:7px;white-space:nowrap}
+.page-nav>span{white-space:nowrap;font-size:12px}
+@media(max-width:760px) and (max-height:680px){.mission-status>button{min-height:28px;font-size:10px;padding:4px 1px}.page-nav>span{font-size:11px}}
+@media(max-width:760px) and (max-height:680px){.move-grid button{height:38px;min-height:38px;font-size:11px;line-height:12px;padding:3px}.move-grid button b{font-size:12px;line-height:14px}}
+/* Short landscape screens need a compact side panel, not clipped desktop UI. */
+@media(min-width:761px) and (max-height:520px){
+ body{grid-template-rows:42px 26px minmax(0,1fr) 44px;font-size:13px}
+ header{padding:4px 12px}.brand{font-size:15px}.brand small,#saveStatus,.one-robot{display:none}.brand-icon{height:30px;width:30px}.file-actions button{min-height:30px;padding:3px 9px}
+ .progress{font-size:11px;padding:0 12px}main{grid-template-columns:minmax(360px,48%) minmax(0,1fr)}
+ #panel{padding:8px 10px;gap:5px}#panel h2{font-size:18px;line-height:1.1;margin:0 0 2px}#panel h3{font-size:15px;margin:0}#panel p{font-size:12px;line-height:1.2}
+ #panel button{min-height:28px;padding:4px 5px;font-size:11px}#panel label,.program-count{font-size:11px}.builder-content,.builder-section{gap:5px}
+ .builder-selection{padding:3px}.builder-selection strong,.section-nav strong{font-size:12px}.builder-selection small{font-size:10px}.builder-sliders{grid-template-columns:1fr 1fr;gap:8px}
+ #panel input[type=number]{min-height:28px;padding:3px 5px}#panel input[type=range]{min-height:18px;margin:0}#panel label{gap:3px}
+ .tabs{padding-bottom:3px;gap:4px}.mission-status>button{min-height:24px!important;padding:3px 2px!important;font-size:10px!important}
+ .drive-pad{gap:4px}.movement-step{gap:5px;font-size:11px}.record-row{gap:4px}.move-actions{grid-template-columns:repeat(4,1fr);gap:4px}.move-grid{grid-template-columns:repeat(6,1fr);gap:3px}
+ #panel .move-grid button{height:38px;min-height:38px;padding:3px 2px;font-size:10px;line-height:12px}.move-grid button b{font-size:12px;line-height:14px}
+ .page-nav,.page-nav>span{font-size:11px}.move-time input{width:64px}.error,.builder-message,.builder-status,.tip{font-size:11px;padding:6px;line-height:1.2}.rehearsal{display:none}
+ .tool-choice-list{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.tool-choice-list button{min-height:48px!important;gap:3px}.tool-choice-list b{font-size:12px}.tool-choice-list span{font-size:11px}
+ .tool-guidance{padding:6px 8px}.tool-guidance>b,.tool-guidance p{font-size:12px!important;line-height:1.2}.room-grid{grid-template-columns:repeat(4,1fr);gap:4px}.found-ideas{gap:4px}.found-ideas button{min-height:26px!important}.observation-fields{gap:5px}.observation-fields input{min-height:28px}.observation-fields textarea{min-height:46px;padding:5px}
+ .run-card{padding:8px;gap:6px}.checks{font-size:11px;gap:4px}.run-progress{height:5px}.result-grid{gap:5px}.result-item{padding:6px}.result-item b{font-size:12px}
+ #workspace{padding:7px;grid-template-rows:minmax(0,1fr)}#contextBar{display:none}#miniMap{width:90px;padding:4px;right:5px;bottom:5px}.map-heading{font-size:9px}.map-key{display:none}
+ #walkControls{left:5px;bottom:5px;padding:4px;gap:3px}#walkControls button{font-size:12px;min-height:34px;padding:6px 8px}#walkControls [data-mouse-look],#walkControls .look-options{display:none}#walkControls small{font-size:10px}
+ .view-toolbar{top:5px;right:5px;padding:2px;gap:0}.view-toolbar button{font-size:11px;min-height:28px;padding:4px 5px}body[data-camera=walk] #sceneHint{top:42px;left:5px;font-size:10px;max-width:calc(100% - 20px)!important;padding:3px}
+ footer{padding:5px 10px;gap:8px}footer button{min-height:32px;font-size:12px;padding:4px 9px}footer p{font-size:11px}footer .primary{min-width:120px}#toast{bottom:50px;font-size:12px;padding:7px 10px}
+}
+@media(min-width:761px) and (max-height:520px){#programControls>label{flex-direction:row;align-items:center;justify-content:space-between;min-height:28px}#programControls>label input{width:65%;flex:none}}
+/* Reserve two full text lines inside every movement-point button. */
+#panel .move-grid button{height:42px;min-height:42px;padding:4px 3px;font-size:11px;line-height:13px}#panel .move-grid button b{font-size:12px;line-height:14px}
+@media(max-width:760px) and (max-height:680px){#panel .move-grid button{height:38px;min-height:38px}}
+@media(min-width:761px) and (max-height:520px){#panel .move-grid button{height:38px;min-height:38px;font-size:10px}}
+/* One visible insert action avoids dragging a new waypoint through a long list. */
+.move-actions{grid-template-columns:repeat(5,minmax(0,1fr))}.move-actions button{min-width:0;padding-inline:3px;line-height:1.15;font-size:11px}
+.place-dialog #restorePrevious{margin-top:10px}.save-warning{background:#fff0d6!important;border-color:#ab6717!important}
+@media(max-width:400px){.brand-icon{display:none}.brand{font-size:13px}.file-actions button{font-size:12px;padding-inline:6px}header{gap:4px;padding-inline:8px}}
+@media(min-width:761px) and (max-height:520px){.move-actions{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+@media(max-width:760px) and (max-height:680px){body[data-stage=program] #panel:has(.move-grid){padding-block:4px}}
+/* Student actions: one clear instruction, with camera controls kept secondary. */
+.camera-label{font-size:14px;color:#425b61}#walkControls [data-walk=forward]{background:#fff;color:#263b43;border-color:#c9d9d5}#walkControls small{font-size:12px}.record-row{display:flex}.record-row #record{flex:1}.record-row button[hidden]{display:none}.program-count{font-size:14px;line-height:1.35;color:#294f58;padding:8px 10px;background:#edf5f3;border-radius:8px}.record-row button{font-size:14px}.run-card.failed{border-color:#bf5d37;background:#fff5ed}.run-card.failed .run-progress span{background:#bf5d37}
+.job-review{display:grid;gap:7px}.job-review button{display:flex;flex-direction:column;text-align:left;gap:3px;white-space:normal;padding:9px 11px}.job-review b{font-size:15px;text-transform:capitalize}.job-review span{font-size:14px;line-height:1.3;font-weight:400}.construction-check{padding:10px;background:#fff3eb;border:1px solid #cf8c67;border-radius:9px;display:grid;gap:6px}.construction-check>b{font-size:15px}.construction-check p{font-size:14px!important;line-height:1.3!important;color:#70331c!important}.construction-check button{font-size:13px;padding:6px;min-height:36px}.move-time{gap:5px}.move-time label{font-size:12px}.move-time #waitMove{font-size:12px;min-height:32px;padding:5px}.move-time input{width:54px}.move-time #undoMoves{padding-inline:5px}.builder-status{font-size:14px}
+body[data-stage=program] #panel>.hint{display:none}
+@media(max-width:760px){body[data-stage=explore] #panel{height:390px}body[data-stage=arm] #panel:has(.construction-check){height:490px}body[data-stage=tool] #panel:has(.construction-check){height:430px}.construction-check{padding:8px}.camera-label{font-size:13px}#walkControls small{font-size:11px}#walkControls{padding:6px;gap:3px}#walkControls button{min-height:36px;font-size:13px;padding:6px 8px}.program-count{font-size:14px;padding:7px}.builder-status{font-size:13px}}
+@media(max-width:760px) and (max-height:680px){
+ body[data-stage=explore] #panel{height:350px}body[data-stage=explore] #panel>div:first-child p{font-size:13px}.job-review{gap:5px}.job-review button{padding:5px 7px;gap:2px}.job-review b,.job-review span{font-size:13px;line-height:1.2}
+ body[data-stage=program] #panel{height:330px}body[data-stage=program] #panel:has(#programError:not(:empty)){height:365px}.program-count{font-size:13px;padding:6px 7px;line-height:1.25}.record-row button{font-size:13px;min-height:34px}.move-time label,.move-time #waitMove{font-size:11px}.move-time #waitMove{min-height:28px;padding:3px}.move-time input{width:43px}
+ body[data-stage=arm] #panel:has(.construction-check){height:395px}body[data-stage=arm] #panel:has(.construction-check) #builderMessage:not(.bad){display:none}body[data-stage=tool] #panel:has(.construction-check){height:360px}.construction-check{padding:6px;gap:4px}.construction-check>b{font-size:13px}.construction-check p{font-size:12px!important;line-height:1.2!important}.construction-check button{min-height:30px;font-size:12px;padding:4px}.builder-status{font-size:12px;padding:5px}
+ #walkControls{padding:5px;gap:2px;max-width:220px}.camera-label{font-size:12px}#walkControls small{font-size:10px}#walkControls button{min-height:32px;font-size:12px;padding:5px 7px}footer #back{font-size:11px;padding:5px;min-width:75px}footer .primary{font-size:12px;min-width:120px}
+}
+@media(min-width:761px) and (max-height:520px){.job-review{gap:4px}.job-review button{padding:4px 7px!important;gap:1px}.job-review b,.job-review span{font-size:12px;line-height:1.15}.construction-check{padding:5px;gap:3px}.construction-check>b{font-size:12px}.construction-check p{font-size:11px!important;line-height:1.15!important}.construction-check button{min-height:26px!important;padding:3px!important}.builder-status{font-size:11px;padding:5px}#panel:has(.construction-check) #builderMessage:not(.bad){display:none}.program-count{font-size:12px;padding:5px;line-height:1.2}.camera-label{font-size:12px}.move-time #waitMove{font-size:11px;min-height:28px}#walkControls small{font-size:10px}}
+
+/* Walking is for exploration; design and teaching use the labelled view shortcuts. */
+body:is([data-stage=arm],[data-stage=tool],[data-stage=program],[data-stage=test],[data-stage=complete]) #walkControls{display:none}
+@media(max-width:760px) and (max-height:680px){body[data-stage=program] #panel{height:300px}body[data-stage=program] #panel:has(.move-grid){height:310px}}
+
+@media(max-width:760px) and (max-height:680px){body[data-stage=arm] #panel:has(.construction-check){height:355px}body[data-stage=tool] #panel:has(.construction-check){height:320px}}
+@media(min-width:761px) and (max-height:520px){body[data-stage=arm] #panel:has(.construction-check)>div:first-child p{display:none}body[data-stage=arm] #panel:has(.construction-check){gap:4px}body[data-stage=arm] #panel:has(.construction-check) .builder-content{gap:3px}.construction-check .action-row{grid-template-columns:1fr 1fr!important}}
+
+/* Resolve the current error before showing secondary tool instructions. */
+#panel:has(.construction-check) .tool-guidance{display:none}
+@media(min-width:761px) and (max-height:520px){#panel:has(#builderMessage.bad) .construction-check p{display:none}}
+
+.construction-check.compact{display:flex;align-items:center;justify-content:space-between;gap:8px}.construction-check.compact b{flex:1}.construction-check.compact button{white-space:nowrap}
+@media(max-width:760px) and (max-height:680px){body[data-stage=tool] #panel:has(.builder-tool):has(.construction-check.compact){height:300px}}
+@media(min-width:761px) and (max-height:520px){body[data-stage=tool] #panel:has(.builder-tool):has(.construction-check)>div:first-child p{display:none}}
+@media(max-width:760px){#toast.show{transform:none}}
+/* Exploration keeps the world large and the discoveries beside it. */
+body[data-stage=intro] main{grid-template-columns:minmax(0,1fr) 258px}
+body[data-stage=intro] #workspace{grid-column:1;grid-template-rows:minmax(0,1fr)}
+body[data-stage=intro] #contextBar{display:none}
+body[data-stage=intro] #panel{grid-column:2;border-right:0;border-left:1px solid var(--line);padding:20px 16px;gap:16px}
+.discovery-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#panel .discovery-heading h2{font-size:18px;letter-spacing:-.3px;margin:0}
+#discoveryCount{font-size:13px;font-weight:750;white-space:nowrap;background:#e6f4ef;color:#116d65;padding:5px 8px;border-radius:20px}
+.discovery-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.discovery-list li{display:flex;align-items:center;gap:11px;border:1px dashed #bdcbd0;border-radius:12px;padding:15px 11px;background:#f6f8f9;min-width:0}
+.discovery-list li.found{border:1px solid #78bcae;background:#eaf6f2}
+.discovery-number{width:28px;height:28px;border-radius:50%;background:#e0e7eb;color:#5b6978;display:grid;place-items:center;flex:none;font-weight:750}
+.found .discovery-number{background:#16897c;color:#fff}
+.discovery-list li>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.discovery-list small{font-size:11px;color:#60757a}.discovery-list strong{font-size:16px;font-weight:750}.discovery-location{font-size:13px;color:#536b70}
+#panel .discovery-instruction{font-size:13px;line-height:1.5;color:#526b70}
+@media(max-width:760px){
+ body[data-stage=intro] #panel{height:auto;flex:none;padding:10px 12px;gap:8px;border-left:0;border-top:1px solid var(--line)}
+ body[data-stage=intro] #workspace{flex:1;min-height:180px}
+ .discovery-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .discovery-list li{align-items:flex-start;padding:9px 8px;gap:7px;flex-direction:column}
+ .discovery-number{width:20px;height:20px;font-size:12px}.discovery-list small{font-size:10px}.discovery-list strong{font-size:13px;line-height:1.2}.discovery-location{font-size:11px}
+ .discovery-list li>div{gap:3px}.discovery-list small{display:none}
+ #panel .discovery-instruction{font-size:12px;line-height:1.3}
+ #panel .discovery-heading h2{font-size:16px}#discoveryCount{padding:3px 8px;font-size:12px}
+}
+@media(min-width:761px) and (max-height:520px){
+ body[data-stage=intro] main{grid-template-columns:minmax(0,1fr) 230px}body[data-stage=intro] #panel{padding:10px 12px;gap:9px}
+ #panel .discovery-heading h2{font-size:16px}.discovery-list{gap:7px}.discovery-list li{padding:8px;gap:9px}.discovery-list li>div{gap:2px}.discovery-list strong{font-size:14px}.discovery-list small{font-size:10px}.discovery-location{font-size:11px}
+ #panel .discovery-instruction{font-size:11px;line-height:1.25}
+}
+
+@media(min-width:761px) and (max-height:520px){
+ .discovery-list li{padding:6px 8px}.discovery-list small{line-height:11px}.discovery-list strong{line-height:16px}.discovery-location{line-height:13px}.discovery-number{width:24px;height:24px}
+ body[data-stage=intro] #panel{gap:7px;padding-block:8px}body[data-stage=intro] #panel .discovery-heading{height:24px;flex:none}#discoveryCount{padding:3px 7px}
+}
+
+/* A brief, optional demonstration stays separate from student work. */
+#watchTutorial{margin-left:auto;white-space:nowrap;min-height:30px;padding:4px 10px;font-size:13px}.one-robot{display:none}
+.tutorial-dialog{border:0;border-radius:18px;padding:20px;width:min(960px,calc(100vw - 28px));max-height:calc(100dvh - 24px);background:#fff;color:#263547;box-shadow:0 20px 90px #142c4d55;overflow:hidden}
+.tutorial-dialog::backdrop{background:#14262ed9}
+.tutorial-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.tutorial-heading h2{margin:4px 0 0;font-size:26px}.tutorial-kicker{color:#137b76;font-size:12px;font-weight:750;letter-spacing:.8px}.tutorial-intro{font-size:16px;margin:10px 0 14px;color:#536b70;line-height:1.4}
+.tutorial-dialog video{display:block;width:100%;max-height:calc(100dvh - 255px);aspect-ratio:16/9;background:#172c38;border-radius:10px;object-fit:contain}
+.tutorial-chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.tutorial-chapters button{font-size:14px;min-height:36px;padding:6px}
+.tutorial-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}.tutorial-footer span{font-size:14px;color:#536b70;line-height:1.35}.tutorial-footer .primary{white-space:nowrap;flex:none}
+@media(max-width:760px){.progress{gap:8px}#stageTrack{display:none}#watchTutorial{font-size:12px;min-height:26px;padding:3px 8px}.tutorial-dialog{padding:14px}.tutorial-heading h2{font-size:22px}.tutorial-kicker{font-size:10px;letter-spacing:.4px}.tutorial-intro{font-size:14px}.tutorial-footer{flex-direction:column;align-items:stretch;gap:10px}.tutorial-footer span{font-size:13px}.tutorial-chapters{gap:4px}.tutorial-chapters button{font-size:12px}.tutorial-dialog video{max-height:calc(100dvh - 300px)}}
+@media(max-height:520px){.tutorial-dialog{padding:12px;width:min(740px,calc(100vw - 24px))}.tutorial-heading h2{font-size:20px;margin:0}.tutorial-kicker,.tutorial-intro{display:none}.tutorial-heading button{min-height:30px;padding:4px 10px}.tutorial-dialog video{margin-top:8px;max-height:calc(100dvh - 180px)}.tutorial-chapters{margin-top:6px}.tutorial-chapters button{min-height:28px;padding:3px}.tutorial-footer{margin-top:8px}.tutorial-footer span{font-size:12px}.tutorial-footer button{min-height:32px;padding:5px 10px}}
+
+.tool-choice-list{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-choice-list button{position:relative;padding-right:42px}.tool-choice-list svg{position:absolute;right:8px;top:10px;width:30px;height:32px;color:#17877d}.tool-choice-list b{font-size:15px}.tool-choice-list span{font-size:13px}
+@media(max-width:760px),(max-height:520px){.tool-choice-list button{padding-right:38px}.tool-choice-list svg{right:5px;top:8px;width:27px;height:30px}.tool-choice-list b{font-size:13px}.tool-choice-list span{font-size:12px}}
+
+@media(max-width:760px) and (max-height:520px){.tutorial-dialog video{max-height:calc(100dvh - 215px)}}
+
+.tutorial-player{position:relative}.tutorial-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 20px;white-space:nowrap;background:#137b76;color:white;border:2px solid white;box-shadow:0 5px 24px #14262e55}.tutorial-play:hover{background:#0d655f;color:white}.tutorial-play[hidden]{display:none}
+
+/* Assigned-task briefing: one object at a time, with a persistent reference. */
+#taskBrief{margin-left:auto;min-height:30px;padding:4px 10px;font-size:13px;white-space:nowrap}#taskBrief[hidden]{display:none}#taskBrief:not([hidden])+#watchTutorial{margin-left:0}
+body[data-stage=intro] main{grid-template-columns:minmax(0,1fr) 360px}
+body[data-stage=intro] #panel{padding:18px;gap:14px}
+body[data-stage=intro] .view-toolbar,body[data-stage=intro] #walkControls{display:none}
+body[data-stage=intro][data-camera=walk] #sceneHint{top:12px;max-width:calc(100% - 24px)}
+body[data-stage=intro][data-camera=walk] #sceneMessage{bottom:12px;max-width:calc(100% - 185px);font-size:14px}
+.brief-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.brief-tabs button{font-size:14px;min-height:38px;padding:6px 4px}
+.brief-kicker{display:block;font-size:12px;letter-spacing:.8px;color:#24776d;font-weight:750;margin-bottom:5px}
+#panel .brief-heading h2{font-size:25px;margin:0}.brief-object{display:flex;gap:12px;align-items:center;padding:12px;background:#eff6f4;border-radius:12px}.brief-object-icon{width:56px;height:64px;flex:none}.brief-object>div{display:flex;flex-direction:column;gap:4px;min-width:0}.brief-object b{font-size:14px;line-height:1.25;font-weight:550}.brief-object strong{font-size:19px;line-height:1.25;color:#153f42}.brief-object small{font-size:12px;line-height:1.3;color:#536b70}
+.brief-route{margin:0;display:grid;gap:9px}.brief-route>div{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;font-size:15px;line-height:1.35}.brief-route dt{font-size:12px;font-weight:750;color:#64777a;padding-top:2px}.brief-route dd{margin:0}.brief-route>div:last-child dd{color:#156c61;font-weight:650}
+#panel .brief-action,.task-brief-dialog .brief-action{margin:0;font-size:16px;line-height:1.4;color:#314c55;padding-left:10px;border-left:3px solid #c29c5f}
+.brief-views{display:flex;gap:6px}.brief-views button{flex:1;min-width:0;font-size:14px;min-height:38px;padding:6px 4px}
+.design-assignment h2{margin:5px 0 9px!important}.design-assignment p{font-size:16px}.brief-requirements{display:grid;gap:8px}.brief-requirements button{display:flex;gap:10px;align-items:center;text-align:left;padding:9px}.brief-requirements svg{width:38px;height:45px}.brief-requirements span{display:flex;flex-direction:column;gap:3px}.brief-requirements b{font-size:15px}.brief-requirements small{font-size:14px;line-height:1.3;font-weight:400;color:#4b646b}.brief-program-note{font-size:14px;line-height:1.4!important;background:#eff5f3;padding:10px;border-radius:9px}
+.task-brief-dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:1px solid #bdd4ce;border-radius:16px;padding:20px;background:#fff;color:#213c49;overflow:auto}.task-brief-dialog::backdrop{background:#142c36b8}.brief-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brief-dialog-heading>b{font-size:16px}.brief-dialog-heading button{min-height:34px;font-size:14px;padding:5px 12px}.task-brief-dialog>.brief-tabs,.task-brief-dialog>.brief-heading,.task-brief-dialog>.brief-object,.task-brief-dialog>.brief-route{margin-bottom:14px}.task-brief-dialog h2{font-size:24px;line-height:1.15;margin:0}
+@media(max-width:760px){
+ #taskBrief{font-size:12px;padding:3px 7px;min-height:26px}.progress{gap:6px}#stepLabel{font-size:12px}
+ body[data-stage=intro] #workspace{min-height:110px}body[data-stage=intro] #panel{height:340px;padding:9px 12px;gap:8px;flex:none}
+ #panel .brief-heading h2{font-size:21px}.brief-kicker{font-size:11px;margin-bottom:3px}.brief-tabs button{font-size:14px;min-height:34px;padding:5px 4px}.brief-object{padding:8px;gap:8px}.brief-object-icon{width:40px;height:48px}.brief-object strong{font-size:17px}.brief-object b{font-size:13px}.brief-object small{font-size:12px}.brief-object>div{gap:2px}.brief-route{gap:5px}.brief-route>div{font-size:14px;line-height:1.25}.brief-route dt{font-size:12px;padding-top:0}
+ #panel .brief-action{font-size:14px;line-height:1.3}.brief-views button{min-height:32px;font-size:14px;padding:4px 3px}
+ body[data-stage=intro][data-camera=walk] #sceneMessage{font-size:12px;bottom:7px;left:7px;max-width:calc(100% - 108px);padding:5px}
+ body[data-stage=explore] #panel{height:360px}.design-assignment h2{font-size:21px!important;margin:0 0 6px!important}.design-assignment p{font-size:14px!important;line-height:1.3!important}.brief-requirements{gap:5px}.brief-requirements button{padding:5px 8px;gap:8px;min-height:50px}.brief-requirements small{font-size:13px}.brief-requirements b{font-size:14px}.brief-requirements svg{height:35px;width:30px}.brief-program-note{font-size:13px!important;padding:6px 8px}
+ .task-brief-dialog{padding:14px}.task-brief-dialog h2{font-size:21px}.task-brief-dialog .brief-action{font-size:15px}.task-brief-dialog>.brief-tabs,.task-brief-dialog>.brief-heading,.task-brief-dialog>.brief-object,.task-brief-dialog>.brief-route{margin-bottom:10px}
+}
+@media(min-width:761px) and (max-height:520px){
+ body[data-stage=intro] main{grid-template-columns:minmax(0,1fr) 470px}
+ body[data-stage=intro] #panel{display:grid;grid-template-columns:1fr 1fr;align-content:start;padding:8px 10px;gap:7px 12px}
+ body[data-stage=intro] .brief-tabs,body[data-stage=intro] .brief-heading,body[data-stage=intro] .brief-action,body[data-stage=intro] .brief-views{grid-column:1/-1}
+ .brief-kicker{font-size:10px;margin-bottom:2px}#panel .brief-heading h2{font-size:20px}.brief-tabs button{min-height:28px!important;font-size:13px!important}.brief-object{padding:6px;gap:6px}.brief-object-icon{width:32px;height:40px}.brief-object strong{font-size:16px}.brief-object b{font-size:12px}.brief-object small{font-size:11px}.brief-object>div{gap:2px}.brief-route{gap:7px;align-content:center}.brief-route>div{font-size:13px;line-height:1.2;grid-template-columns:30px 1fr;gap:4px}.brief-route dt{font-size:11px}
+ #panel .brief-action{font-size:14px;line-height:1.3}.brief-views button{min-height:28px!important;font-size:13px!important}
+ .design-assignment h2{font-size:20px!important;margin:0 0 5px!important}.design-assignment p{font-size:13px!important}.brief-requirements{gap:4px}.brief-requirements button{padding:4px 6px!important;min-height:36px!important;gap:6px}.brief-requirements svg{height:28px;width:26px}.brief-requirements b{font-size:13px}.brief-requirements small{font-size:12px;line-height:1.15}.brief-program-note{font-size:12px!important;padding:5px 7px}
+ .task-brief-dialog{width:660px;display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;padding:12px}.task-brief-dialog:not([open]){display:none}.brief-dialog-heading,.task-brief-dialog>.brief-tabs,.task-brief-dialog>.brief-heading,.task-brief-dialog>.brief-action{grid-column:1/-1}.task-brief-dialog>div,.task-brief-dialog>.brief-route{margin-bottom:0!important}.task-brief-dialog h2{font-size:20px}.task-brief-dialog .brief-action{font-size:14px}
+}
+@media(max-width:760px),(max-height:520px){
+ .design-assignment .brief-kicker{display:none}
+ body[data-stage=explore] #panel:has(.design-assignment){gap:5px}
+}
+@media(min-width:761px) and (max-height:520px){
+ body[data-stage=explore] #panel:has(.design-assignment){gap:4px;padding-block:6px}
+ .brief-requirements button{min-height:34px!important;padding-block:3px!important}
+ .brief-program-note{line-height:1.2!important}
+}
+@media(max-width:760px){body[data-stage=explore] #panel:has(.design-assignment){gap:4px;padding-block:8px}}
+@media(max-width:760px){body[data-stage=explore] #panel:has(.design-assignment){height:368px}}
+
+/* A small planning worksheet follows students into the builder. */
+#myPlan{margin-left:auto;min-height:30px;padding:4px 10px;font-size:14px;white-space:nowrap}#myPlan[hidden],#watchTutorial[hidden]{display:none}#myPlan:not([hidden])+#taskBrief{margin-left:0}
+.mission-overview{display:grid;gap:9px}.mission-overview button{text-align:left;padding:13px;display:grid;gap:5px}.mission-overview strong{font-size:16px}.mission-overview span{font-size:14px;font-weight:400;line-height:1.3;color:#526b70}#panel .intro-note{font-size:14px}
+.plan-sheet{display:flex;flex-direction:column;gap:12px;min-width:0}.plan-heading>span{font-size:13px;color:#147b70;font-weight:700;display:block;margin-bottom:6px}#panel .plan-heading h2,.planning-dialog h2{font-size:23px;line-height:1.2;margin:0;letter-spacing:-.4px}.plan-heading h2:focus{outline:none}.plan-sheet p{font-size:16px;line-height:1.4;margin:0}.plan-sheet label{font-size:14px;font-weight:650}.plan-sheet input{width:100%;min-height:42px;font-size:18px}.plan-facts{display:grid;gap:5px;padding:12px;background:#edf6f2;border-radius:10px;font-size:14px;line-height:1.3}.plan-facts b{color:#12685e}.plan-link-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px}.plan-link-nav strong{font-size:15px;text-align:center}.plan-link-nav button{font-size:14px;padding:6px 10px}.plan-link-actions,.plan-movements,.plan-dialog-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.plan-link-actions button,.plan-movements button,.plan-dialog-nav button{font-size:14px;padding:7px;min-height:40px}.plan-movements{grid-template-columns:repeat(3,minmax(0,1fr))}.plan-sheet .plan-total,.plan-sheet .plan-current{font-size:14px;color:#156c61;background:#edf6f2;border-radius:9px;padding:9px;line-height:1.35}.plan-sheet .plan-note,.planning-dialog>.plan-note{font-size:14px;line-height:1.35;color:#526b70;margin:0}.plan-error:empty{display:none}.plan-sheet .plan-error{font-size:14px;color:#a7373e}.link-plan{padding:8px 10px;background:#edf6f2;border-left:3px solid #17857a;border-radius:6px;display:grid;gap:3px;flex:none}.link-plan span{font-size:12px;color:#526b70}.link-plan strong{font-size:14px;font-weight:600;color:#17685f}.planning-dialog{width:min(470px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:1px solid #bdd4ce;border-radius:16px;padding:20px;background:#fff;color:#213c49;overflow:auto}.planning-dialog::backdrop{background:#142c36b8}.plan-dialog-nav{margin:18px 0 12px}.planning-dialog .brief-dialog-heading button{font-size:14px}.planning-dialog .brief-dialog-heading{margin-bottom:16px}
+@media(max-width:760px){
+ #myPlan{font-size:13px;min-height:26px;padding:3px 7px}#taskBrief,#watchTutorial{font-size:13px}#stepLabel{font-size:12px}#panel .plan-heading h2{font-size:21px}.plan-sheet{gap:8px}.plan-sheet p,#panel .plan-sheet p{font-size:14px;line-height:1.3}.plan-sheet input{min-height:36px;font-size:17px}.plan-facts{padding:8px}.plan-sheet .plan-note,#panel .plan-sheet .plan-note{font-size:13px}.plan-link-nav button{min-height:34px}.plan-link-actions button,.plan-movements button{min-height:36px;font-size:14px}.plan-heading>span{margin-bottom:3px}.plan-sheet .plan-total{padding:6px 8px}.plan-link-actions button{font-size:13px}
+ body[data-stage=intro] #panel{height:330px;padding:10px 12px;gap:8px}.mission-overview{gap:5px}.mission-overview button{padding:7px 10px;gap:3px;min-height:52px}.mission-overview strong{font-size:15px}.mission-overview span{font-size:13px}#panel .intro-note{font-size:13px}
+ body[data-stage=explore] #panel{height:355px;padding:10px 12px;gap:9px}#inspectHouse{min-height:34px;font-size:14px;padding:5px 8px;align-self:start}body[data-stage=arm] #panel{height:386px;gap:6px}body[data-stage=arm] #panel>div:first-child p{display:none}.link-plan{padding:5px 8px;gap:2px}.link-plan strong{font-size:13px}
+ .planning-dialog{padding:14px}.planning-dialog .plan-sheet{gap:10px}.planning-dialog h2{font-size:22px}
+}
+@media(min-width:761px) and (max-height:520px){
+ body[data-stage=intro] #panel{display:flex;gap:7px;padding:8px 12px}body[data-stage=intro] #panel>div:first-child h2{font-size:20px}body[data-stage=intro] #panel>div:first-child p{font-size:14px}.mission-overview{gap:4px}.mission-overview button{padding:5px 9px;gap:2px;min-height:43px}.mission-overview strong{font-size:14px}.mission-overview span{font-size:13px}#panel .intro-note{display:none}
+ body[data-stage=explore] #panel{padding:7px 12px;gap:5px}.plan-sheet{gap:5px}#panel .plan-heading h2{font-size:19px}.plan-heading>span{margin-bottom:2px;font-size:12px}#panel .plan-sheet p{font-size:14px;line-height:1.2}.plan-facts{padding:6px 8px;gap:3px;font-size:13px}.plan-sheet label{font-size:14px}.plan-sheet input{min-height:30px;height:30px}.plan-link-nav button,.plan-link-actions button,.plan-movements button,#inspectHouse{min-height:30px;font-size:13px;padding:4px 7px}.plan-link-nav strong{font-size:14px}.plan-sheet .plan-total{padding:5px}.plan-sheet .plan-note{font-size:13px!important}#inspectHouse{align-self:start}body[data-stage=arm] #panel{gap:5px}body[data-stage=arm] #panel>div:first-child p{display:none}.link-plan{padding:4px 8px;display:flex;gap:7px;align-items:center}.link-plan span{font-size:12px;white-space:nowrap}.link-plan strong{font-size:12px}
+ .planning-dialog{width:670px;padding:12px}.planning-dialog .plan-sheet{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}.planning-dialog .plan-heading{grid-column:1/-1}.planning-dialog .plan-heading h2{font-size:20px}.planning-dialog .plan-sheet p{font-size:14px}.planning-dialog .plan-sheet label{align-self:center}.planning-dialog .plan-sheet input{height:34px}.planning-dialog .plan-link-nav,.planning-dialog .plan-movements{grid-column:1/-1}.planning-dialog .brief-dialog-heading{margin-bottom:7px}.planning-dialog .plan-dialog-nav{margin:8px 0}.planning-dialog .plan-link-actions{grid-column:1/-1}.planning-dialog button{min-height:30px}.planning-dialog>.plan-note{font-size:13px}
+}
+.plan-length-field{display:grid;grid-template-columns:1fr 108px;align-items:center;gap:10px}.planning-dialog .plan-length-field{grid-column:1/-1}
+@media(max-width:760px){body[data-stage=explore] #panel:has([data-question="1"]){gap:6px}.plan-sheet[data-question="1"]{gap:8px}}
+@media(min-width:761px) and (max-height:520px){#myPlan,#taskBrief,#watchTutorial{min-height:24px;padding:2px 8px}.plan-sheet[data-question="1"]{gap:7px}}
+@media(min-width:761px) and (max-height:520px){body[data-stage=arm] #panel>div:first-child{display:none}}
+@media(max-width:760px) and (max-height:680px){body[data-stage=arm] #panel:has(.construction-check){height:396px}body[data-stage=arm] #panel:has(.construction-check) .link-plan{display:flex;align-items:center;gap:6px}body[data-stage=arm] #panel:has(.construction-check) .link-plan span{white-space:nowrap}}
+
+/* Task-size drawings replace the perspective scene while students plan. */
+#planningDrawing{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#f9fcfb;border:1px solid #d5e5df;border-radius:14px;padding:14px;gap:10px}#planningDrawing[hidden]{display:none}body[data-drawing=true] #view,body[data-drawing=true] #contextBar{display:none}body[data-drawing=true] #workspace{grid-template-rows:minmax(0,1fr)}.drawing-controls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.drawing-controls>div{display:flex;gap:5px}.drawing-controls button{font-size:14px;min-height:36px;padding:6px 12px}.task-drawing{min-height:0;display:grid;place-items:center}.task-drawing svg{width:100%;height:100%;max-height:440px;overflow:visible}.task-drawing text{font-family:inherit;fill:#284b54;font-size:20px}.task-drawing .station{font-weight:700;font-size:21px}.task-drawing .dimension{fill:#145f57;font-weight:700;font-size:21px}.task-drawing .dim{stroke:#438c7d;stroke-width:1.5;fill:none}.task-drawing .floor{stroke:#6f8587;stroke-width:2}.task-drawing .wall{stroke:#b5c2be;stroke-width:6}.task-drawing .object{fill:#cde8df;stroke:#257d6e;stroke-width:2}.task-drawing .goal-object{fill:#e2f2eb;stroke:#257d6e;stroke-width:2;stroke-dasharray:5 3}.task-drawing .pot{fill:#e9bd94;stroke:#98704b;stroke-width:2}.task-drawing .object-line{stroke:#98704b;stroke-width:2}.task-drawing .opening{stroke:#f9fcfb;stroke-width:4}.task-drawing .furniture{fill:#e3d5bd;stroke:#96876c;stroke-width:1.5}.task-drawing .furniture-line{stroke:#96876c;stroke-width:5}.task-drawing .clear-area{fill:#e5f3e8;fill-opacity:.8;stroke:#338568;stroke-width:1.5;stroke-dasharray:5 3}.drawing-caption{margin:0;display:grid;gap:5px;font-size:16px;line-height:1.3}.drawing-caption span{font-size:13px;color:#526b70}.gripper-controls{display:flex;align-items:center;gap:6px}.gripper-controls span{font-size:14px;font-weight:650;margin-right:auto}.gripper-controls button{min-width:72px;min-height:36px;font-size:14px}.gripper-card{background:#eff6f3;padding:12px;border-radius:10px;display:grid;gap:8px;line-height:1.4}.gripper-card p{font-size:16px!important}
+@media(max-width:760px){
+ body[data-drawing=true] #workspace{min-height:200px}#planningDrawing{padding:6px;gap:4px;border-radius:10px}.drawing-controls{flex-wrap:nowrap;gap:6px}.drawing-controls button{font-size:12px;padding:4px 6px;min-height:30px}.drawing-controls>div{gap:3px}.drawing-caption{font-size:13px;gap:2px}.drawing-caption span{font-size:11px;line-height:1.2}.task-drawing .dimension{font-size:23px}.task-drawing .station{font-size:23px}.task-drawing .label{font-size:22px}body[data-stage=explore][data-drawing=true] #panel{height:280px;padding:8px 12px}body[data-drawing=true] .plan-sheet{gap:6px}body[data-drawing=true] .plan-heading>span{font-size:12px}body[data-drawing=true] #panel .plan-heading h2{font-size:19px}body[data-drawing=true] #panel .plan-sheet p{font-size:14px}body[data-drawing=true] #inspectHouse{font-size:13px;min-height:30px}.gripper-controls button{min-height:30px;padding:4px 8px}.gripper-card{padding:9px}.gripper-card p{font-size:14px!important}body[data-stage=program] #panel:has(.gripper-controls){height:366px}
+}
+@media(min-width:761px) and (max-height:520px){#planningDrawing{padding:6px;gap:3px}.drawing-controls{gap:5px;flex-wrap:nowrap}.drawing-controls button{min-height:26px;padding:3px 6px;font-size:12px}.drawing-controls>div{gap:3px}.drawing-caption{font-size:13px;gap:2px}.drawing-caption span{font-size:11px}.gripper-controls button{min-height:26px;padding:3px 8px}.gripper-controls span{font-size:13px}.gripper-card{padding:8px;gap:5px}.gripper-card p{font-size:14px!important}body[data-stage=program] #panel:has(.gripper-controls){gap:5px}body[data-stage=program] #panel:has(.gripper-controls) .builder-content{gap:5px}}
+/* Keep the drawing inside its own row at every aspect ratio. */
+.task-drawing{position:relative}.task-drawing svg{position:absolute;inset:0;margin:auto;min-height:0;overflow:hidden}
+@media(min-width:761px) and (max-height:520px){
+ body[data-stage=program] #panel:has(.gripper-controls){padding:7px 10px;gap:4px}
+ body[data-stage=program] #panel:has(.gripper-controls) #programControls{gap:4px}
+ body[data-stage=program] #panel:has(.gripper-controls) .drive-pad{gap:4px}
+ body[data-stage=program] #panel:has(.gripper-controls) button{min-height:24px;padding:3px 5px}
+ body[data-stage=program] #panel:has(.gripper-controls) .program-count{font-size:11px;line-height:1.2;padding:4px 6px}
+ body[data-stage=program] #panel:has(.gripper-controls) .tabs{padding-bottom:3px}
+}
+@media(max-width:760px){body[data-stage=explore][data-drawing=true] #panel:has([data-question="0"]){height:260px}}
+
+/* Linked arm planning: live 3D, editable arm, and measured task references. */
+body[data-design=true] main{grid-template-columns:300px minmax(0,1fr)}
+body[data-design=true] #workspace{grid-template-columns:minmax(0,1.1fr) minmax(310px,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px}
+body[data-design=true] #view{grid-column:1;grid-row:1 / 3}
+body[data-design=true] #contextBar,body[data-design=true] #sceneHint,body[data-design=true] #sceneMessage,body[data-design=true] .view-toolbar,body[data-design=true] #walkControls,body[data-design=true] #minimap,body[data-design=true] #markers,body[data-design=true] .graphics-note,body[data-design=true] #referenceChoices{display:none!important}
+body[data-design=true] #planningDrawing{grid-column:2;grid-row:1;padding:10px;gap:4px;border-radius:12px}
+#armDiagramPane{grid-column:2;grid-row:2;min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;padding:10px;background:#f9fcfb;border:1px solid #d5e5df;border-radius:12px;overflow:hidden}
+#armDiagramPane[hidden],#designLiveCaption[hidden],#designPaneTabs[hidden]{display:none!important}
+#armDiagramContent,.arm-diagram{height:100%;min-height:0}
+.arm-diagram-hint{margin:0;font-size:12px;line-height:1.25;color:#526b70}
+.arm-schematic [role=button],.arm-schematic [role=slider]{cursor:grab;outline:none}
+.arm-schematic [role=slider]:active{cursor:grabbing}.arm-schematic [role]:focus-visible{filter:drop-shadow(0 0 4px #d99c24)}
+.design-pane-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.design-pane-heading h3{margin:0;font-size:14px;white-space:nowrap}.design-pane-heading>div{display:flex;gap:4px}.design-pane-heading button{min-height:30px;font-size:12px;padding:4px 8px}
+.design-pane-note{font-size:11px;line-height:1.2;color:#526b70;margin:0}
+#designPaneTabs{display:none}
+#designLiveCaption{position:absolute;top:12px;left:12px;right:12px;pointer-events:none;display:grid;gap:4px;font-size:12px;color:#526b70}#designLiveCaption strong{color:#213c49;font-size:15px}
+body[data-design=true] #panel.design-plan-panel{padding:14px;gap:12px;overflow:hidden}
+.design-task-heading>span{font-size:11px;letter-spacing:.8px;font-weight:750;color:#167a70}.design-task-heading h2{margin:4px 0 0!important;font-size:23px!important}
+.design-task-tabs,.design-context-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.design-context-controls{grid-template-columns:1fr 1.5fr}
+.design-task-tabs button,.design-context-controls button{font-size:13px;padding:7px 4px;min-height:36px}
+.design-plan-panel .builder-status{display:none}.design-plan-panel .builder-section{gap:10px}.design-plan-panel .builder-actions{margin-top:4px}
+#panel .design-thinking{font-size:13px;line-height:1.35;color:#3e6965;background:#edf5f1;border-left:3px solid #a4c7bb;border-radius:4px;padding:9px}
+body[data-stage=intro] #watchExample{min-height:42px}
+@media(max-width:1000px) and (min-width:761px) and (min-height:521px){body[data-design=true] main{grid-template-columns:260px minmax(0,1fr)}body[data-design=true] #workspace{grid-template-columns:minmax(0,1fr) minmax(240px,1fr)}.design-pane-heading h3{font-size:12px}.design-pane-heading button{padding:4px 6px}}
+@media(max-width:760px),(max-height:520px){
+ body[data-design=true] #workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:30px minmax(0,1fr);gap:5px;min-height:140px}
+ #designPaneTabs{display:flex;grid-column:1;grid-row:1;gap:5px}#designPaneTabs button{flex:1;min-width:0;font-size:12px;min-height:30px;padding:3px 6px}
+ body[data-design=true] #view,body[data-design=true] #planningDrawing,body[data-design=true] #armDiagramPane{grid-column:1;grid-row:2}
+ body[data-design=true] #view,body[data-design=true] #planningDrawing,body[data-design=true] #armDiagramPane{display:none}
+ body[data-design=true][data-design-pane='3d'] #view{display:block}
+ body[data-design=true][data-design-pane='task'] #planningDrawing,body[data-design=true][data-design-pane='arm'] #armDiagramPane{display:grid}
+ body[data-design=true] #planningDrawing,#armDiagramPane{padding:5px 8px;gap:2px;border-radius:10px}
+ .design-pane-heading h3{font-size:12px}.design-pane-heading button{min-height:26px;font-size:12px;padding:2px 8px}
+ .arm-diagram-hint{font-size:11px;line-height:1.15}.design-pane-note{font-size:10px}
+ #designLiveCaption{top:8px;left:9px;font-size:10px;gap:2px}#designLiveCaption strong{font-size:12px}
+ body[data-design=true] #panel.design-plan-panel{padding:8px 10px;gap:6px}
+ .design-task-heading{display:flex;align-items:center;gap:10px}.design-task-heading>span{font-size:10px;letter-spacing:0;order:2}.design-task-heading h2{font-size:18px!important;margin:0!important}
+ .design-task-tabs button,.design-context-controls button{font-size:12px;min-height:30px;padding:4px 5px}
+ .design-plan-panel .builder-section,.design-plan-panel .builder-content{gap:5px}.design-plan-panel .builder-actions{margin-top:0}
+ .design-plan-panel .builder-content button{font-size:12px;min-height:30px;padding:4px}
+ .design-plan-panel .builder-sliders{gap:8px}.design-plan-panel label{gap:2px;font-size:12px}.design-plan-panel input[type=number]{height:28px;min-height:28px;padding:3px 6px;font-size:14px}.design-plan-panel input[type=range]{margin:0;min-height:18px;height:18px}
+ #panel .design-thinking{font-size:12px;line-height:1.2;padding:5px 7px}
+ body[data-stage=intro] #panel{height:343px;padding:8px 12px;gap:7px}body[data-stage=intro] #panel h2{font-size:21px}body[data-stage=intro] #panel>div:first-child p{font-size:13px}body[data-stage=intro] #watchExample{min-height:34px;font-size:14px;padding:5px 8px}.mission-overview button{min-height:47px;padding:6px 10px}.mission-overview strong{font-size:14px}.mission-overview span{font-size:12px}body[data-stage=intro] .intro-note{font-size:12px!important;line-height:1.2!important}.brief-views button{min-height:30px}
+ .tutorial-dialog{max-height:calc(100dvh - 16px);padding:10px}.tutorial-dialog video{max-height:calc(100dvh - 265px)}
+}
+@media(max-width:760px){body[data-design=true] #panel.design-plan-panel{height:302px}}
+@media(min-width:761px) and (max-height:520px){body[data-design=true] main{grid-template-columns:380px minmax(0,1fr)}body[data-design=true] #panel.design-plan-panel{padding:6px 10px;gap:4px}.design-task-tabs button,.design-context-controls button,.design-plan-panel .builder-content button{min-height:26px;padding:2px 5px}.design-plan-panel .builder-section{gap:4px}#panel .design-thinking{font-size:11px;padding:4px 6px}.design-task-heading h2{font-size:17px!important}.design-plan-panel input[type=range]{height:16px;min-height:16px}.design-plan-panel input[type=number]{height:26px;min-height:26px}.design-plan-panel label{font-size:11px}body[data-stage=intro] #panel{height:auto;gap:5px}body[data-stage=intro] #watchExample{min-height:28px}.mission-overview button{min-height:37px;padding:4px 9px}.mission-overview strong{font-size:13px}.mission-overview span{font-size:11px}body[data-stage=intro] .brief-views button{min-height:26px!important}body[data-stage=intro] #panel>div:first-child p{font-size:12px!important}body[data-stage=intro] .intro-note{display:none}}
+/* Compact layouts retain every control and the current thinking prompt. */
+@media(max-width:760px){
+ body[data-design=true] #panel.design-plan-panel{height:332px}
+ .design-plan-panel .builder-selection{padding:3px 5px}
+ .design-plan-panel .builder-selection strong{font-size:12px}.design-plan-panel .builder-selection small{display:inline;margin-left:5px;font-size:11px}
+ body[data-stage=intro] #panel{height:362px}
+ body[data-stage=intro] #miniMap,body[data-stage=intro] #sceneHint{display:none!important}
+ body[data-stage=intro][data-camera=walk] #sceneMessage{max-width:calc(100% - 14px);font-size:11px;padding:4px}
+}
+@media(min-width:761px) and (max-height:520px){
+ .design-plan-panel .design-task-heading{display:none}
+ .design-plan-panel .builder-selection{padding:2px 4px}.design-plan-panel .builder-selection small{display:inline;margin-left:5px}
+ .tutorial-dialog video{max-height:calc(100dvh - 180px)}
+}
+body[data-design=true] #miniMap{display:none!important}
+body[data-design=true] .task-drawing text{font-size:25px}body[data-design=true] .task-drawing .dimension,body[data-design=true] .task-drawing .station{font-size:26px}
+
+/* Keep the editable elevation foremost, with its live model and task reference. */
+@media(min-width:761px) and (min-height:521px){
+ body[data-design=true] #workspace{grid-template-columns:minmax(320px,1.3fr) minmax(260px,1fr);grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+ body[data-design=true] #armDiagramPane{grid-column:1;grid-row:1 / 3}
+ body[data-design=true] #view{grid-column:2;grid-row:1}
+ body[data-design=true] #planningDrawing{grid-column:2;grid-row:2}
+ body[data-design=true] #panel.design-plan-panel{padding:16px 14px;gap:14px}
+ .design-task-tabs button,.design-context-controls button,.design-plan-panel .builder-content button{font-size:14px;min-height:40px}
+ .design-plan-panel label,.design-pane-heading h3,.design-pane-heading button{font-size:14px}
+ .design-pane-heading button{min-height:34px}
+ .design-task-heading>span{font-size:13px}
+ .arm-diagram-hint{font-size:14px;line-height:1.4}
+ .design-pane-note{font-size:13px;line-height:1.35}
+ #designLiveCaption{font-size:13px}
+ #panel .design-thinking{font-size:14px;line-height:1.4}
+}
+.empty-arm-guide{padding:18px 14px;border:1px dashed #9dbfb6;border-radius:12px;background:#f5faf8;display:grid;gap:10px;line-height:1.45}
+.empty-arm-guide strong{font-size:18px;color:#174d48}
+.empty-arm-guide span{font-size:14px;color:#526b70}
+.design-plan-panel .builder-status.bad{display:block}
+.brief-comparison{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.brief-comparison button{min-width:0;padding:6px;display:grid;gap:5px;text-align:left;align-content:start;border-radius:12px}
+.brief-comparison img{width:100%;aspect-ratio:1.85;object-fit:cover;border-radius:7px;background:#e7efea}
+.brief-comparison strong{font-size:15px;padding:0 3px}
+.brief-comparison span{font-size:13px;font-weight:400;line-height:1.35;padding:0 3px 3px;color:#526b70}
+body[data-stage=intro] #panel{gap:12px}
+body[data-stage=intro] #panel .intro-note{font-size:14px;line-height:1.4}
+.tutorial-dialog{max-height:calc(100dvh - 24px)}
+.tutorial-dialog video{max-height:calc(100dvh - 335px)}
+.tutorial-goals{grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center}
+.tutorial-goals>span{font-size:14px}
+.tutorial-footer{margin-top:10px}
+@media(max-width:1000px) and (min-width:761px) and (min-height:521px){
+ body[data-design=true] main{grid-template-columns:250px minmax(0,1fr)}
+ body[data-design=true] #workspace{grid-template-columns:minmax(240px,1.15fr) minmax(210px,1fr);gap:7px;padding:8px}
+ body[data-design=true] #panel.design-plan-panel{padding:10px;gap:9px}
+ .design-pane-heading{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:760px){
+ body[data-design=true] #panel.design-plan-panel{height:370px;padding:10px 12px;gap:8px}
+ .design-task-tabs button,.design-context-controls button,.design-plan-panel .builder-content button{font-size:14px;min-height:34px}
+ .design-plan-panel label,.design-pane-heading h3,.design-pane-heading button,#designPaneTabs button{font-size:14px}
+ .design-plan-panel .builder-selection strong{font-size:14px}
+ .arm-diagram-hint{font-size:12px;line-height:1.25}
+ .empty-arm-guide{padding:12px;gap:6px}
+ body[data-stage=intro] #panel{height:355px;gap:7px;padding:10px 12px}
+ body[data-stage=intro] #panel>div:first-child h2{font-size:20px;margin-bottom:4px}
+ body[data-stage=intro] #panel>div:first-child p{display:none}
+ body[data-stage=intro] .mission-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ body[data-stage=intro] .mission-overview button{padding:6px;min-height:50px;text-align:center}
+ body[data-stage=intro] .mission-overview strong{font-size:13px}
+ body[data-stage=intro] .mission-overview span{display:none}
+ .brief-comparison button{gap:3px;padding:5px}.brief-comparison img{max-height:77px}
+ .brief-comparison strong{font-size:14px}.brief-comparison span{font-size:12px}
+ body[data-stage=intro] #panel .intro-note{font-size:12px;line-height:1.3}
+ .tutorial-dialog{padding:12px}.tutorial-heading h2{font-size:21px}
+ .tutorial-intro{font-size:14px;line-height:1.35;margin:8px 0 10px}
+ .tutorial-dialog video{max-height:calc(100dvh - 390px)}
+ .tutorial-goals{grid-template-columns:repeat(3,minmax(0,1fr))}.tutorial-goals>span{display:none}
+ .tutorial-chapters button{font-size:13px;min-height:34px}
+ .tutorial-footer{gap:7px}.tutorial-footer span{font-size:12px}
+}
+@media(max-height:650px) and (min-width:761px){
+ body[data-stage=intro] #panel{gap:7px;padding:10px 12px}
+ body[data-stage=intro] #panel>div:first-child p,body[data-stage=intro] #panel .intro-note{display:none}
+ body[data-stage=intro] .mission-overview button{min-height:40px;padding:5px 9px}
+ body[data-stage=intro] .mission-overview span{display:none}
+ .brief-comparison img{max-height:80px}
+}
+@media(max-height:520px){
+ .tutorial-dialog video{max-height:calc(100dvh - 220px)}
+ .tutorial-heading h2{font-size:20px}.tutorial-chapters{margin-top:6px}
+ .tutorial-chapters button{min-height:28px;padding:3px;font-size:13px}
+ .tutorial-footer{flex-direction:row;margin-top:8px}.tutorial-footer span{font-size:12px}
+ .tutorial-intro{display:none}
+}
+@media(max-width:760px) and (max-height:680px){
+ body[data-design=true] #panel.design-plan-panel{height:338px;gap:5px;padding:7px 10px}
+ body[data-stage=intro] #panel{height:310px;gap:5px}
+ .brief-comparison img{max-height:62px}.brief-comparison span{font-size:11px}
+ body[data-stage=intro] #panel .intro-note{display:none}
+}

@@ -1,0 +1,550 @@
+{
+  "version": 3,
+  "name": "QA bedroom static edge cage",
+  "scenario": "bedroom",
+  "lang": "en",
+  "base": {
+    "x": 16.503533386604957,
+    "z": 142.77633048910604,
+    "yaw": 110,
+    "mobile": true
+  },
+  "joints": [
+    {
+      "id": "shoulder",
+      "name": "Shoulder",
+      "axis": "x",
+      "length": 100,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": 6.77669091415587
+    },
+    {
+      "id": "elbow",
+      "name": "Elbow",
+      "axis": "x",
+      "length": 30,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": -6.77669091415587
+    },
+    {
+      "id": "yaw",
+      "name": "Wrist yaw",
+      "axis": "y",
+      "length": 30,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": -110
+    },
+    {
+      "id": "pitch",
+      "name": "Tool pitch",
+      "axis": "x",
+      "length": 25,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": 0
+    },
+    {
+      "id": "roll",
+      "name": "Tool roll",
+      "axis": "z",
+      "length": 20,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": 0
+    }
+  ],
+  "parts": [
+    {
+      "id": "under-edge-lip",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        0,
+        13.5,
+        0.5
+      ],
+      "size": [
+        20,
+        10,
+        1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "left-upright",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        -10,
+        14,
+        6
+      ],
+      "size": [
+        2,
+        4,
+        12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "right-upright",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        10,
+        14,
+        6
+      ],
+      "size": [
+        2,
+        4,
+        12
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "left-upper-rail",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        -10,
+        20,
+        11.5
+      ],
+      "size": [
+        2,
+        24,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "right-upper-rail",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        10,
+        20,
+        11.5
+      ],
+      "size": [
+        2,
+        24,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "top-bridge",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        0,
+        23,
+        11.5
+      ],
+      "size": [
+        20,
+        14,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "back-stop",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        0,
+        29.5,
+        7
+      ],
+      "size": [
+        20,
+        2,
+        9
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "poses": [
+    {
+      "id": "Lift-the-edge",
+      "type": "pose",
+      "label": "Lift the edge",
+      "angles": [
+        19.26877549148377,
+        -19.26877549148377,
+        -110,
+        0,
+        0
+      ],
+      "base": {
+        "x": 11.89597022089363,
+        "z": 144.45334633392633,
+        "yaw": 110,
+        "mobile": true
+      },
+      "duration": 5,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "Move-along-the-clear-aisle",
+      "type": "pose",
+      "label": "Move along the clear aisle",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        -110,
+        0,
+        0
+      ],
+      "base": {
+        "x": 100.11107618210491,
+        "z": 145.1029946353646,
+        "yaw": 110,
+        "mobile": true
+      },
+      "duration": 6,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "Turn-into-the-centre-aisle",
+      "type": "pose",
+      "label": "Turn into the centre aisle",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        0,
+        0,
+        0
+      ],
+      "base": {
+        "x": 10,
+        "z": 147.4986486387774,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 8,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "Carry-above-the-wall-side-basket",
+      "type": "pose",
+      "label": "Carry above the wall-side basket",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        0,
+        0,
+        0
+      ],
+      "base": {
+        "x": 15,
+        "z": 38.498648638777425,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 10,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "Roll-the-static-cage-sideways",
+      "type": "pose",
+      "label": "Roll the static cage sideways",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        0,
+        0,
+        90
+      ],
+      "base": {
+        "x": 23,
+        "z": 38.498648638777425,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "Withdraw-clear",
+      "type": "pose",
+      "label": "Withdraw clear",
+      "angles": [
+        39.050122536153495,
+        -39.050122536153495,
+        0,
+        0,
+        90
+      ],
+      "base": {
+        "x": 45,
+        "z": 47.6595132614157,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    }
+  ],
+  "program": [
+    {
+      "id": "wait0",
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "id": "Lift-the-edge",
+      "type": "pose",
+      "label": "Lift the edge",
+      "angles": [
+        19.26877549148377,
+        -19.26877549148377,
+        -110,
+        0,
+        0
+      ],
+      "base": {
+        "x": 11.89597022089363,
+        "z": 144.45334633392633,
+        "yaw": 110,
+        "mobile": true
+      },
+      "duration": 5,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "wait1",
+      "type": "wait",
+      "duration": 1
+    },
+    {
+      "id": "Move-along-the-clear-aisle",
+      "type": "pose",
+      "label": "Move along the clear aisle",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        -110,
+        0,
+        0
+      ],
+      "base": {
+        "x": 100.11107618210491,
+        "z": 145.1029946353646,
+        "yaw": 110,
+        "mobile": true
+      },
+      "duration": 6,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "Turn-into-the-centre-aisle",
+      "type": "pose",
+      "label": "Turn into the centre aisle",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        0,
+        0,
+        0
+      ],
+      "base": {
+        "x": 10,
+        "z": 147.4986486387774,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 8,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "Carry-above-the-wall-side-basket",
+      "type": "pose",
+      "label": "Carry above the wall-side basket",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        0,
+        0,
+        0
+      ],
+      "base": {
+        "x": 15,
+        "z": 38.498648638777425,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 10,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "wait2",
+      "type": "wait",
+      "duration": 1
+    },
+    {
+      "id": "Roll-the-static-cage-sideways",
+      "type": "pose",
+      "label": "Roll the static cage sideways",
+      "angles": [
+        22.3336826578053,
+        -22.3336826578053,
+        0,
+        0,
+        90
+      ],
+      "base": {
+        "x": 23,
+        "z": 38.498648638777425,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "wait3",
+      "type": "wait",
+      "duration": 3
+    },
+    {
+      "id": "Withdraw-clear",
+      "type": "pose",
+      "label": "Withdraw clear",
+      "angles": [
+        39.050122536153495,
+        -39.050122536153495,
+        0,
+        0,
+        90
+      ],
+      "base": {
+        "x": 45,
+        "z": 47.6595132614157,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "elbow",
+        "yaw",
+        "pitch",
+        "roll"
+      ]
+    },
+    {
+      "id": "wait4",
+      "type": "wait",
+      "duration": 2
+    }
+  ],
+  "attempts": [],
+  "reflection": "Internal fixture",
+  "sceneRevision": 5
+}

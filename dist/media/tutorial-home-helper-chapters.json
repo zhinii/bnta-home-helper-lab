@@ -1,0 +1,23 @@
+{
+  "duration": 118,
+  "captioned": true,
+  "audio": false,
+  "chapters": [
+    {
+      "time": 0,
+      "title": "Tasks"
+    },
+    {
+      "time": 21,
+      "title": "Design"
+    },
+    {
+      "time": 39,
+      "title": "Record points"
+    },
+    {
+      "time": 49,
+      "title": "Run tasks"
+    }
+  ]
+}

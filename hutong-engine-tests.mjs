@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {initHomePhysics,createHomeRun,BasketSimulation,taskObjectState} from './dist/home/engine.js';
+import {HOME_TASKS,HOME_START,HOME_COLLIDERS} from './dist/home/world-data.js';
+await initHomePhysics();
+const mesh={positions:new Float32Array([-2,-2,-2,2,-2,-2,2,2,-2,-2,2,-2,-2,-2,2,2,-2,2,2,2,2,-2,2,2]),indices:new Uint32Array([0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5])};
+const design={base:{...HOME_START,driveType:'omni'},joints:[{id:'a',axis:'x',length:60,width:8,angle:90,min:-180,max:180}]};
+const pose={base:design.base,angles:[90]};
+for(const task of HOME_TASKS){
+  const run=createHomeRun({design,handMesh:mesh,task,startPose:pose,moves:[{...pose,duration:.1}]});
+  assert.equal(run.result.status,'running',`${task.id} accepts a valid start and program.`);
+  run.step(.1);run.pause();const paused=run.pose;run.step(.2);assert.deepEqual(run.pose,paused);run.resume();
+  for(let i=0;i<360&&run.result.status==='running';i++)run.step(1/120);
+  assert.equal(run.result.status,'failed',`${task.id} cannot pass without interacting with its object.`);
+  assert(!run.result.taskSuccess&&!run.result.engaged);
+  const retained=run.objectState;run.dispose();assert.deepEqual(run.objectState,retained,'Final object and water state survive disposal.');
+}
+console.log('PASS: all seven no-op programs fail; pause and disposed object/water state are preserved.');
+const empty=createHomeRun({design,handMesh:mesh,task:'bin',moves:[]});assert.equal(empty.result.status,'failed');empty.dispose();
+const disconnected=createHomeRun({design,handMesh:{...mesh,valid:false},task:'bin',moves:[{...pose,duration:1}]});assert.equal(disconnected.result.status,'failed');disconnected.dispose();
+const bad=createHomeRun({design,handMesh:mesh,task:'bin',moves:[{...pose,angles:[NaN],duration:1}]});assert.equal(bad.result.status,'failed');bad.dispose();
+console.log('PASS: empty, disconnected-tool and nonfinite imported programs are rejected.');
+const bin=HOME_TASKS.find(t=>t.id==='bin');
+const untouched=new BasketSimulation({scenario:bin.scenario,colliders:HOME_COLLIDERS});
+for(let i=0;i<360;i++)untouched.step(1/120);
+assert(untouched.metrics.tilted&&!untouched.metrics.engaged&&!untouched.metrics.success);untouched.dispose();
+const upright=new BasketSimulation({scenario:{...bin.scenario,source:bin.target,sourceQuaternion:[0,0,0,1]},colliders:HOME_COLLIDERS});
+for(let i=0;i<360;i++)upright.step(1/120);
+assert(!upright.metrics.tilted&&upright.metrics.destinationSupported&&!upright.metrics.success);upright.dispose();
+console.log('PASS: a fallen or already-upright untouched bin cannot pass.');
+const priorCan={pose:{position:[0,10,0],quaternion:[0,0,0,1]},water:{volume:.6,delivered:.3,spilled:.02,filled:1,capacity:1,required:.3}};
+const second=createHomeRun({design:{...design,base:{...design.base,x:0,z:0}},handMesh:mesh,task:'water2',startPose:{...pose,base:{...pose.base,x:0,z:0}},moves:[{...pose,base:{...pose.base,x:0,z:0},duration:1}],completedObjects:{water1:priorCan},colliders:[],floorRegions:[{minX:-1000,maxX:1000,minZ:-1000,maxZ:1000}]});
+assert.equal(second.result.status,'running','The active shared can must not also be inserted as a static obstacle.');
+assert(second.objectPose.position.every((v,i)=>Math.abs(v-priorCan.pose.position[i])<1e-5));assert.deepEqual(second.objectPose.quaternion,priorCan.pose.quaternion);assert.equal(second.result.water.volume,.6);assert.equal(second.result.water.delivered,0);second.dispose();
+const latest=taskObjectState(HOME_TASKS.find(t=>t.id==='water1'),{water1:priorCan,water2:{...priorCan,water:{...priorCan.water,volume:.3}}});
+assert.equal(latest.water.volume,.3,'Both task aliases resolve to the same most-recent physical vessel.');
+console.log('PASS: one persistent watering vessel, no duplicate collider, and independent plant-dose state.');

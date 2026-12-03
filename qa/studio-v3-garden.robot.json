@@ -1,0 +1,328 @@
+{
+  "version": 3,
+  "sceneRevision": 4,
+  "name": "QA reference — garden travel",
+  "scenario": "garden",
+  "lang": "en",
+  "base": {
+    "x": -180,
+    "z": 207.4358763495254,
+    "yaw": 0,
+    "mobile": true
+  },
+  "joints": [
+    {
+      "id": "shoulder",
+      "name": "Lift",
+      "axis": "x",
+      "length": 100,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": 13.002878162913944
+    },
+    {
+      "id": "wrist",
+      "name": "Tool pitch",
+      "axis": "x",
+      "length": 20,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": -13.002878162913944
+    }
+  ],
+  "parts": [
+    {
+      "id": "left-tine",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        -11,
+        40,
+        2
+      ],
+      "size": [
+        4,
+        60,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "right-tine",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        11,
+        40,
+        2
+      ],
+      "size": [
+        4,
+        60,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cross-member",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        0,
+        15,
+        2
+      ],
+      "size": [
+        26,
+        10,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "poses": [
+    {
+      "id": "pose-1",
+      "type": "pose",
+      "label": "Enter beside the plant stand rails",
+      "angles": [
+        13.002878162913944,
+        -13.002878162913944
+      ],
+      "base": {
+        "x": -180,
+        "z": 162.4358763495254,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-2",
+      "type": "pose",
+      "label": "Lift the supported pot",
+      "angles": [
+        32.00545482776425,
+        -32.00545482776425
+      ],
+      "base": {
+        "x": -180,
+        "z": 149.79976415061543,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-4",
+      "type": "pose",
+      "label": "Move sideways across the garden",
+      "angles": [
+        32.00545482776425,
+        -32.00545482776425
+      ],
+      "base": {
+        "x": 180,
+        "z": 144.79976415061543,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 16,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-6",
+      "type": "pose",
+      "label": "Place the pot on its support rails",
+      "angles": [
+        1.1459919983885927,
+        -1.1459919983885927
+      ],
+      "base": {
+        "x": 180,
+        "z": 159.9799979995999,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 5,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-8",
+      "type": "pose",
+      "label": "Withdraw below the pot",
+      "angles": [
+        1.1459919983885927,
+        -1.1459919983885927
+      ],
+      "base": {
+        "x": 180,
+        "z": 204.9799979995999,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    }
+  ],
+  "program": [
+    {
+      "id": "wait-0",
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "id": "pose-1",
+      "type": "pose",
+      "label": "Enter beside the plant stand rails",
+      "angles": [
+        13.002878162913944,
+        -13.002878162913944
+      ],
+      "base": {
+        "x": -180,
+        "z": 162.4358763495254,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-2",
+      "type": "pose",
+      "label": "Lift the supported pot",
+      "angles": [
+        32.00545482776425,
+        -32.00545482776425
+      ],
+      "base": {
+        "x": -180,
+        "z": 149.79976415061543,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-3",
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "id": "pose-4",
+      "type": "pose",
+      "label": "Move sideways across the garden",
+      "angles": [
+        32.00545482776425,
+        -32.00545482776425
+      ],
+      "base": {
+        "x": 180,
+        "z": 144.79976415061543,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 16,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-5",
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "id": "pose-6",
+      "type": "pose",
+      "label": "Place the pot on its support rails",
+      "angles": [
+        1.1459919983885927,
+        -1.1459919983885927
+      ],
+      "base": {
+        "x": 180,
+        "z": 159.9799979995999,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 5,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-7",
+      "type": "wait",
+      "duration": 0.8
+    },
+    {
+      "id": "pose-8",
+      "type": "pose",
+      "label": "Withdraw below the pot",
+      "angles": [
+        1.1459919983885927,
+        -1.1459919983885927
+      ],
+      "base": {
+        "x": 180,
+        "z": 204.9799979995999,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-9",
+      "type": "wait",
+      "duration": 1
+    }
+  ],
+  "attempts": [],
+  "reflection": "Internal integration verification. Students begin with an empty hand editor; this is not a default design."
+}

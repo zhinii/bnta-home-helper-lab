@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#6048bd">
+  <title>Robot Studio · BNTA Design Lab</title>
+  <meta name="description" content="A step-by-step robot design studio. Pick a room, build an arm and a fixed tool, then teach your robot to complete a useful task.">
+  <link rel="stylesheet" href="studio/studio.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-stage="room">
+<header class="app-header">
+  <a href="./" class="brand" aria-label="Robot Studio home"><span class="brand-mark" aria-hidden="true">R<span>•</span></span><div>Robot Studio<small>BNTA · DESIGN LAB</small></div></a>
+  <div class="header-actions">
+    <span id="saveStatus" class="save-status" role="status" aria-live="polite">Checking saved work…</span>
+    <details class="more-actions"><summary data-t="menu">Menu</summary><div class="more-menu">
+      <label for="projectName" class="project-label" data-t="projectLabel">Project name</label><input id="projectName" value="My helpful robot" maxlength="60">
+      <div class="menu-pair"><button id="undo" data-t="undo">Undo</button><button id="redo" data-t="redo">Redo</button></div>
+      <button id="saveFile" data-t="save">Save a copy</button>
+      <button id="openFile" data-t="open">Open a project</button>
+      <button id="newProject" data-t="newProject">New project</button>
+      <button id="help" data-t="guide">Guide</button>
+      <button id="export" data-t="export">Export for printing</button>
+      <button id="recoverProject" data-t="recoverProject">Recover work</button>
+      <button id="language" class="language">中文</button>
+      <button id="practice" class="hidden" tabindex="-1" aria-hidden="true">Guided practice</button>
+    </div></details>
+  </div>
+  <div id="saveBanner" class="save-banner hidden" role="status" aria-live="polite"></div>
+</header>
+<nav class="workflow" aria-label="Your progress">
+  <div class="progress-label"><span id="stepCounter">Step 1 of 7</span><strong id="workflowLabel">Pick your room</strong></div>
+  <div id="stepProgress" class="step-progress" role="progressbar" aria-label="Design progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1"><span id="stepProgressFill"></span></div>
+  <details id="visitedSteps" class="visited-steps"><summary data-t="reviewSteps">Review a step</summary><div id="visitedStepList"></div></details>
+  <button id="detailsToggle" class="hidden" tabindex="-1" aria-hidden="true" aria-controls="inspector">Task details</button>
+</nav>
+<main class="workspace">
+  <aside id="sidebar" class="sidebar" aria-label="Current step"></aside>
+  <section class="main-view" aria-label="Robot workspace">
+    <div id="practicePanel" class="hidden" aria-hidden="true"></div>
+    <div class="scene-toolbar">
+      <div><span class="eyebrow" id="sceneEyebrow">YOUR WORKSPACE</span><h1 id="sceneTitle">Choose a room</h1></div>
+      <div class="camera-tools" aria-label="Camera views">
+        <button id="viewHome" class="quiet" data-t="resetView">Reset view</button>
+        <details id="viewDetails" class="view-details"><summary data-t="viewOptions">View options</summary><div class="view-menu">
+          <div class="view-buttons"><button id="viewTop" data-t="top">Top</button><button id="viewSide" data-t="side">Side</button><button id="toggleGhost" class="hidden" data-t="objectGuide">Show object</button></div>
+          <div id="axisLegend" class="axis-legend" aria-label="Coordinate directions"></div>
+          <small id="scaleLabel">1:10 classroom model · model millimetres</small>
+          <div class="workbench-footer"><div><strong id="jointCount">4</strong> <span data-t="joints">joints</span></div><div><strong id="reachValue">165</strong> <span data-t="reach">mm arm length</span></div><div><strong id="partCount">0</strong> <span data-t="toolParts">tool shapes</span></div><div id="tipCoordinates"></div><div id="footerTip"></div></div>
+        </div></details>
+      </div>
+    </div>
+    <div id="canvasHost" aria-label="Interactive three-dimensional scene">
+      <div id="loading"><div class="loading-orbit" aria-hidden="true"></div><h2>Preparing your studio</h2><p>Loading your robot workspace…</p></div>
+      <div class="view-badge"><span id="viewMode">DESIGN MODE</span></div>
+      <div id="missionHud" class="mission-hud"></div>
+      <div id="sceneMarkers" class="scene-markers" aria-hidden="true"></div>
+      <div id="transformTools" class="transform-tools hidden" aria-label="Selected shape tools"><button data-transform="translate" class="active" data-t="move">Move</button><button data-transform="scale" data-t="resize">Resize</button><button data-transform="rotate" data-t="rotate">Rotate</button></div>
+      <div id="viewHint" class="view-hint">Drag to look around · pinch to zoom</div>
+    </div>
+    <section id="programDock" class="program-dock hidden" aria-label="Teach a movement"></section>
+  </section>
+  <aside id="inspector" class="inspector hidden" aria-label="Optional details"></aside>
+</main>
+<footer id="stepNavigation" class="step-navigation" aria-label="Step navigation">
+  <button id="stepBack" class="button secondary" data-t="back">Back</button>
+  <p id="stepReason" class="step-reason" role="status" aria-live="polite"></p>
+  <button id="stepNext" class="button primary">Continue</button>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="fileInput" type="file" accept=".json,application/json" hidden>
+<dialog id="dialog"><button class="dialog-close" aria-label="Close">×</button><div id="dialogContent"></div></dialog>
+<script type="module" src="studio/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,3220 @@
+{
+  "type": "bnta-hutong-helper",
+  "version": 1,
+  "sceneFingerprint": "hutong1-e2f2272c79b58026-20451",
+  "name": "QA balanced hutong robot",
+  "stage": "program",
+  "introIndex": 0,
+  "activeTask": 0,
+  "baseChosen": true,
+  "basePlaced": true,
+  "design": {
+    "base": {
+      "x": 0,
+      "y": 0,
+      "z": 570,
+      "yaw": 0,
+      "mobile": true,
+      "driveType": "omni",
+      "profile": "standard",
+      "supportId": "floor"
+    },
+    "joints": [
+      {
+        "id": "shoulder",
+        "name": "shoulder",
+        "axis": "x",
+        "length": 95,
+        "width": 8,
+        "angle": 95.99810562543544,
+        "min": -180,
+        "max": 180
+      },
+      {
+        "id": "elbow",
+        "name": "elbow",
+        "axis": "x",
+        "length": 85,
+        "width": 8,
+        "angle": -93.6246457415065,
+        "min": -180,
+        "max": 180
+      },
+      {
+        "id": "wrist",
+        "name": "wrist",
+        "axis": "x",
+        "length": 20,
+        "width": 8,
+        "angle": -2.373459883928949,
+        "min": -180,
+        "max": 180
+      },
+      {
+        "id": "roll",
+        "name": "roll",
+        "axis": "z",
+        "length": 15,
+        "width": 8,
+        "angle": 0,
+        "min": -180,
+        "max": 180
+      }
+    ],
+    "parts": [
+      {
+        "id": "neck",
+        "type": "box",
+        "position": [
+          0,
+          16,
+          4
+        ],
+        "size": [
+          26,
+          16,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "ramp",
+        "type": "wedge",
+        "position": [
+          0,
+          45,
+          3
+        ],
+        "size": [
+          8,
+          50,
+          6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "left-wall",
+        "type": "box",
+        "position": [
+          -12,
+          45,
+          11
+        ],
+        "size": [
+          2,
+          48,
+          16
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "right-wall-front",
+        "type": "box",
+        "position": [
+          12,
+          45,
+          5
+        ],
+        "size": [
+          2,
+          48,
+          10
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "right-wall-back",
+        "type": "box",
+        "position": [
+          12,
+          29,
+          21
+        ],
+        "size": [
+          2,
+          12,
+          36
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "right-upper",
+        "type": "box",
+        "position": [
+          12,
+          45,
+          36
+        ],
+        "size": [
+          2,
+          48,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "frontwall",
+        "type": "box",
+        "position": [
+          0,
+          68,
+          7
+        ],
+        "size": [
+          8,
+          3,
+          14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "backwall",
+        "type": "box",
+        "position": [
+          0,
+          23,
+          12
+        ],
+        "size": [
+          26,
+          3,
+          18
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "aux-bridge",
+        "type": "box",
+        "position": [
+          -19,
+          16,
+          4
+        ],
+        "size": [
+          52,
+          12,
+          8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "aux-tine-left",
+        "type": "box",
+        "position": [
+          -40.5,
+          43,
+          0.5
+        ],
+        "size": [
+          1.5,
+          54,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "aux-tine-right",
+        "type": "box",
+        "position": [
+          -29.5,
+          43,
+          0.5
+        ],
+        "size": [
+          1.5,
+          54,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "aux-backstop",
+        "type": "box",
+        "position": [
+          -35,
+          20,
+          7
+        ],
+        "size": [
+          10,
+          4,
+          14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "operation": "add"
+      },
+      {
+        "id": "bin-bridge",
+        "type": "box",
+        "operation": "add",
+        "position": [
+          25,
+          51,
+          5
+        ],
+        "size": [
+          28,
+          8,
+          4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "bin-post",
+        "type": "box",
+        "operation": "add",
+        "position": [
+          35,
+          60,
+          5
+        ],
+        "size": [
+          8,
+          18,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "bin-toe",
+        "type": "box",
+        "operation": "add",
+        "position": [
+          35,
+          65,
+          10
+        ],
+        "size": [
+          8,
+          3,
+          14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "programs": {
+    "bin": [
+      {
+        "id": "bin-travel-0",
+        "name": "Travel along the lane",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-travel-1",
+        "name": "Turn toward the bin",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-travel-2",
+        "name": "Move beside the bin",
+        "base": {
+          "x": 100,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-approach-1",
+        "name": "Lower beside the bin",
+        "base": {
+          "x": 100,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          40.5,
+          -135.4,
+          94.9,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-0-1",
+        "name": "Enter the bin opening",
+        "base": {
+          "x": 67,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          40.5,
+          -135.4,
+          94.9,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-1-1",
+        "name": "Support the upper wall",
+        "base": {
+          "x": 61,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          40.5,
+          -135.4,
+          94.9,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-2-1",
+        "name": "Lift the bin",
+        "base": {
+          "x": 61,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          66,
+          -137.9,
+          71.9,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-3-1",
+        "name": "Turn the bin a little",
+        "base": {
+          "x": 59,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          95.4,
+          -114.7,
+          -15.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-4-1",
+        "name": "Continue turning",
+        "base": {
+          "x": 34,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          87.2,
+          -76.2,
+          -81,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-5-1",
+        "name": "Bring the bin upright",
+        "base": {
+          "x": -4,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.8,
+          -47,
+          -128.8,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-6-1",
+        "name": "Finish turning",
+        "base": {
+          "x": -38,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          63.6,
+          -49.5,
+          -149.1,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-7-1",
+        "name": "Set the bin on the floor",
+        "base": {
+          "x": -38,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          64.9,
+          -71.8,
+          -128.1,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-8-1",
+        "name": "Slide the hook clear",
+        "base": {
+          "x": -18,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          64.9,
+          -71.8,
+          -128.1,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "bin-9-1",
+        "name": "Raise the released hook",
+        "base": {
+          "x": -18,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          64.9,
+          -58.3,
+          -141.6,
+          0
+        ],
+        "duration": 4
+      }
+    ],
+    "litter1": [
+      {
+        "id": "Bin return-1",
+        "name": "Travel to the next job",
+        "base": {
+          "x": 52,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          64.9,
+          -58.3,
+          -141.6,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Bin return-2",
+        "name": "Travel to the next job",
+        "base": {
+          "x": 52,
+          "y": 0,
+          "z": 335,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Bin return-3",
+        "name": "Travel to the next job",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Bin return-4",
+        "name": "Travel to the next job",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Bin return-5",
+        "name": "Travel to the next job",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 570,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Bin return-6",
+        "name": "Travel to the next job",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 570,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect paper-1",
+        "name": "Collect paper move 1",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect paper-2",
+        "name": "Collect paper move 2",
+        "base": {
+          "x": 115,
+          "y": 0,
+          "z": 480,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect paper-3",
+        "name": "Collect paper move 3",
+        "base": {
+          "x": 115,
+          "y": 0,
+          "z": 480,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          45.4,
+          -129.6,
+          76.1,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect paper-4",
+        "name": "Collect paper move 4",
+        "base": {
+          "x": 115,
+          "y": 0,
+          "z": 435,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          45.4,
+          -129.6,
+          76.1,
+          0
+        ],
+        "duration": 6
+      },
+      {
+        "id": "Collect paper-5",
+        "name": "Collect paper move 5",
+        "base": {
+          "x": 115,
+          "y": 0,
+          "z": 435,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          40.6,
+          -127.9,
+          102.2,
+          0
+        ],
+        "duration": 0.6
+      },
+      {
+        "id": "Collect paper-6",
+        "name": "Collect paper move 6",
+        "base": {
+          "x": 115,
+          "y": 0,
+          "z": 435,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          71.7,
+          -128.6,
+          72,
+          0
+        ],
+        "duration": 3
+      },
+      {
+        "id": "Collect paper-7",
+        "name": "Collect paper move 7",
+        "base": {
+          "x": 115,
+          "y": 0,
+          "z": 435,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 3
+      },
+      {
+        "id": "Collect paper-8",
+        "name": "Collect paper move 8",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect paper-9",
+        "name": "Collect paper move 9",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect paper-10",
+        "name": "Collect paper move 10",
+        "base": {
+          "x": -20,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 6
+      },
+      {
+        "id": "Collect paper-11",
+        "name": "Collect paper move 11",
+        "base": {
+          "x": -20,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          80.5,
+          -125.1,
+          59.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect paper-12",
+        "name": "Collect paper move 12",
+        "base": {
+          "x": -20,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          80.5,
+          -125.1,
+          59.7,
+          90
+        ],
+        "duration": 3
+      },
+      {
+        "id": "Collect paper-13",
+        "name": "Collect paper move 13",
+        "base": {
+          "x": -20,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          80.5,
+          -125.1,
+          59.7,
+          90
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect paper-14",
+        "name": "Collect paper move 14",
+        "base": {
+          "x": -20,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          95.2,
+          -99,
+          18.8,
+          90
+        ],
+        "duration": 4
+      }
+    ],
+    "litter2": [
+      {
+        "id": "Collect foil-1",
+        "name": "Collect foil move 1",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect foil-2",
+        "name": "Collect foil move 2",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect foil-3",
+        "name": "Collect foil move 3",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 570,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect foil-4",
+        "name": "Collect foil move 4",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect foil-5",
+        "name": "Collect foil move 5",
+        "base": {
+          "x": -45,
+          "y": 0,
+          "z": 140,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 6
+      },
+      {
+        "id": "Collect foil-6",
+        "name": "Collect foil move 6",
+        "base": {
+          "x": -45,
+          "y": 0,
+          "z": 140,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          45.4,
+          -129.6,
+          76.1,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect foil-7",
+        "name": "Collect foil move 7",
+        "base": {
+          "x": -45,
+          "y": 0,
+          "z": 95,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          45.4,
+          -129.6,
+          76.1,
+          0
+        ],
+        "duration": 6
+      },
+      {
+        "id": "Collect foil-8",
+        "name": "Collect foil move 8",
+        "base": {
+          "x": -45,
+          "y": 0,
+          "z": 95,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          40.6,
+          -127.9,
+          102.2,
+          0
+        ],
+        "duration": 0.6
+      },
+      {
+        "id": "Collect foil-9",
+        "name": "Collect foil move 9",
+        "base": {
+          "x": -45,
+          "y": 0,
+          "z": 95,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          71.7,
+          -128.6,
+          72,
+          0
+        ],
+        "duration": 3
+      },
+      {
+        "id": "Collect foil-10",
+        "name": "Collect foil move 10",
+        "base": {
+          "x": -45,
+          "y": 0,
+          "z": 95,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 3
+      },
+      {
+        "id": "Collect foil-11",
+        "name": "Collect foil move 11",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect foil-12",
+        "name": "Collect foil move 12",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Collect foil-13",
+        "name": "Collect foil move 13",
+        "base": {
+          "x": 10,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          90.5,
+          -115.6,
+          40.1,
+          0
+        ],
+        "duration": 6
+      },
+      {
+        "id": "Collect foil-14",
+        "name": "Collect foil move 14",
+        "base": {
+          "x": 10,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          80.5,
+          -125.1,
+          59.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect foil-15",
+        "name": "Collect foil move 15",
+        "base": {
+          "x": 10,
+          "y": 0,
+          "z": 580,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          80.5,
+          -125.1,
+          59.7,
+          90
+        ],
+        "duration": 3
+      },
+      {
+        "id": "Collect foil-16",
+        "name": "Collect foil move 16",
+        "base": {
+          "x": 10,
+          "y": 0,
+          "z": 540,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          90
+        ],
+        "duration": 4
+      },
+      {
+        "id": "Collect foil-17",
+        "name": "Collect foil move 17",
+        "base": {
+          "x": 10,
+          "y": 0,
+          "z": 540,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          180
+        ],
+        "duration": 3
+      },
+      {
+        "id": "Collect foil-18",
+        "name": "Collect foil move 18",
+        "base": {
+          "x": 10,
+          "y": 0,
+          "z": 540,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          180
+        ],
+        "duration": 5
+      }
+    ],
+    "parcel1": [
+      {
+        "id": "Return to entrance-1",
+        "name": "Return to entrance move 1",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Return to entrance-2",
+        "name": "Return to entrance move 2",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 480,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Return to entrance-3",
+        "name": "Return to entrance move 3",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 570,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-0",
+        "name": "Move 1",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 3
+      },
+      {
+        "id": "parcel1-1",
+        "name": "Move 2",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 430,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "parcel1-2",
+        "name": "Move 3",
+        "base": {
+          "x": 70,
+          "y": 0,
+          "z": 370,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-3",
+        "name": "Move 4",
+        "base": {
+          "x": 70,
+          "y": 0,
+          "z": 370,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          66.7,
+          -130.6,
+          63.8,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "parcel1-4",
+        "name": "Move 5",
+        "base": {
+          "x": 8,
+          "y": 0,
+          "z": 370,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          66.7,
+          -130.6,
+          63.8,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-5",
+        "name": "Move 6",
+        "base": {
+          "x": 8,
+          "y": 0,
+          "z": 370,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          83.1,
+          -124.6,
+          41.5,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-6",
+        "name": "Move 7",
+        "base": {
+          "x": 40,
+          "y": 0,
+          "z": 370,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          83.1,
+          -124.6,
+          41.5,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-7",
+        "name": "Move 8",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 370,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          120.6,
+          -109.6,
+          -11,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-8",
+        "name": "Move 9",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 70,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          120.6,
+          -109.6,
+          -11,
+          0
+        ],
+        "duration": 7
+      },
+      {
+        "id": "parcel1-9",
+        "name": "Move 10",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          120.6,
+          -109.6,
+          -11,
+          0
+        ],
+        "duration": 7
+      },
+      {
+        "id": "parcel1-10",
+        "name": "Move 11",
+        "base": {
+          "x": -295,
+          "y": 0,
+          "z": -5,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          111.3,
+          -104.9,
+          -6.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-11",
+        "name": "Move 12",
+        "base": {
+          "x": -295,
+          "y": 0,
+          "z": -5,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          69.9,
+          -148.1,
+          78.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "parcel1-12",
+        "name": "Move 13",
+        "base": {
+          "x": -245,
+          "y": 0,
+          "z": -5,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          69.9,
+          -148.1,
+          78.2,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel1-13",
+        "name": "Move 14",
+        "base": {
+          "x": -245,
+          "y": 0,
+          "z": -5,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          111.3,
+          -104.9,
+          -6.4,
+          0
+        ],
+        "duration": 5
+      }
+    ],
+    "parcel2": [
+      {
+        "id": "parcel2-0",
+        "name": "Move 1",
+        "base": {
+          "x": -245,
+          "y": 0,
+          "z": -5,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 3
+      },
+      {
+        "id": "parcel2-1",
+        "name": "Move 2",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 70,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 6
+      },
+      {
+        "id": "parcel2-2",
+        "name": "Move 3",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-3",
+        "name": "Move 4",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 500,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 8
+      },
+      {
+        "id": "parcel2-4",
+        "name": "Move 5",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 500,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-5",
+        "name": "Move 6",
+        "base": {
+          "x": 70,
+          "y": 0,
+          "z": 460,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-6",
+        "name": "Move 7",
+        "base": {
+          "x": 70,
+          "y": 0,
+          "z": 460,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          66.7,
+          -130.6,
+          63.8,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "parcel2-7",
+        "name": "Move 8",
+        "base": {
+          "x": 8,
+          "y": 0,
+          "z": 460,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          66.7,
+          -130.6,
+          63.8,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-8",
+        "name": "Move 9",
+        "base": {
+          "x": 8,
+          "y": 0,
+          "z": 460,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          83.1,
+          -124.6,
+          41.5,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-9",
+        "name": "Move 10",
+        "base": {
+          "x": 40,
+          "y": 0,
+          "z": 460,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          83.1,
+          -124.6,
+          41.5,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-10",
+        "name": "Move 11",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 460,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          120.6,
+          -109.6,
+          -11,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-11",
+        "name": "Move 12",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 70,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          120.6,
+          -109.6,
+          -11,
+          0
+        ],
+        "duration": 7
+      },
+      {
+        "id": "parcel2-12",
+        "name": "Move 13",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 70,
+          "yaw": 90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 3
+      },
+      {
+        "id": "parcel2-13",
+        "name": "Move 14",
+        "base": {
+          "x": 0,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "parcel2-14",
+        "name": "Move 15",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          120.6,
+          -109.6,
+          -11,
+          0
+        ],
+        "duration": 7
+      },
+      {
+        "id": "parcel2-15",
+        "name": "Move 16",
+        "base": {
+          "x": 295,
+          "y": 0,
+          "z": 15,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          111.3,
+          -104.9,
+          -6.4,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-16",
+        "name": "Move 17",
+        "base": {
+          "x": 295,
+          "y": 0,
+          "z": 15,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          69.9,
+          -148.1,
+          78.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "parcel2-17",
+        "name": "Move 18",
+        "base": {
+          "x": 245,
+          "y": 0,
+          "z": 15,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          69.9,
+          -148.1,
+          78.2,
+          0
+        ],
+        "duration": 4
+      },
+      {
+        "id": "parcel2-18",
+        "name": "Move 19",
+        "base": {
+          "x": 245,
+          "y": 0,
+          "z": 15,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          111.3,
+          -104.9,
+          -6.4,
+          0
+        ],
+        "duration": 5
+      }
+    ],
+    "water1": [
+      {
+        "id": "Water garden-1",
+        "name": "Water garden move 1",
+        "base": {
+          "x": 270,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-2",
+        "name": "Water garden move 2",
+        "base": {
+          "x": 270,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-3",
+        "name": "Water garden move 3",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-4",
+        "name": "Water garden move 4",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-5",
+        "name": "Water garden move 5",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-6",
+        "name": "Water garden move 6",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-7",
+        "name": "Water garden move 7",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 10
+      },
+      {
+        "id": "Water garden-8",
+        "name": "Water garden move 8",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-9",
+        "name": "Water garden move 9",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-10",
+        "name": "Water garden move 10",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-11",
+        "name": "Water garden move 11",
+        "base": {
+          "x": -350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-12",
+        "name": "Water garden move 12",
+        "base": {
+          "x": -350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          81,
+          -57.1,
+          -83.9,
+          0
+        ],
+        "duration": 2
+      },
+      {
+        "id": "Water garden-13",
+        "name": "Water garden move 13",
+        "base": {
+          "x": -350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          81,
+          -57.1,
+          -83.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-14",
+        "name": "Water garden move 14",
+        "base": {
+          "x": -350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 2
+      },
+      {
+        "id": "Water garden-15",
+        "name": "Water garden move 15",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-16",
+        "name": "Water garden move 16",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-17",
+        "name": "Water garden move 17",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-18",
+        "name": "Water garden move 18",
+        "base": {
+          "x": -315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-19",
+        "name": "Water garden move 19",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 10
+      },
+      {
+        "id": "Water garden-20",
+        "name": "Water garden move 20",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-21",
+        "name": "Water garden move 21",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-22",
+        "name": "Water garden move 22",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-23",
+        "name": "Water garden move 23",
+        "base": {
+          "x": 270,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water garden-24",
+        "name": "Water garden move 24",
+        "base": {
+          "x": 270,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      }
+    ],
+    "water2": [
+      {
+        "id": "Water courtyard-1",
+        "name": "Water courtyard move 1",
+        "base": {
+          "x": 270,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-2",
+        "name": "Water courtyard move 2",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-3",
+        "name": "Water courtyard move 3",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-4",
+        "name": "Water courtyard move 4",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-5",
+        "name": "Water courtyard move 5",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-6",
+        "name": "Water courtyard move 6",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-7",
+        "name": "Water courtyard move 7",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-8",
+        "name": "Water courtyard move 8",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-9",
+        "name": "Water courtyard move 9",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-10",
+        "name": "Water courtyard move 10",
+        "base": {
+          "x": 350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-11",
+        "name": "Water courtyard move 11",
+        "base": {
+          "x": 350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          81,
+          -57.1,
+          -83.9,
+          0
+        ],
+        "duration": 2
+      },
+      {
+        "id": "Water courtyard-12",
+        "name": "Water courtyard move 12",
+        "base": {
+          "x": 350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          81,
+          -57.1,
+          -83.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-13",
+        "name": "Water courtyard move 13",
+        "base": {
+          "x": 350,
+          "y": 0,
+          "z": -88,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 2
+      },
+      {
+        "id": "Water courtyard-14",
+        "name": "Water courtyard move 14",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-15",
+        "name": "Water courtyard move 15",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": 0,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-16",
+        "name": "Water courtyard move 16",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          133.2,
+          -113.4,
+          -19.7,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-17",
+        "name": "Water courtyard move 17",
+        "base": {
+          "x": 315,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-18",
+        "name": "Water courtyard move 18",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-19",
+        "name": "Water courtyard move 19",
+        "base": {
+          "x": 260,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-20",
+        "name": "Water courtyard move 20",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          70.9,
+          -129.8,
+          58.9,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-21",
+        "name": "Water courtyard move 21",
+        "base": {
+          "x": 330,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-22",
+        "name": "Water courtyard move 22",
+        "base": {
+          "x": 270,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          60.9,
+          -131.1,
+          70.2,
+          0
+        ],
+        "duration": 5
+      },
+      {
+        "id": "Water courtyard-23",
+        "name": "Water courtyard move 23",
+        "base": {
+          "x": 270,
+          "y": 0,
+          "z": 70,
+          "yaw": -90,
+          "mobile": true,
+          "driveType": "omni",
+          "profile": "standard",
+          "supportId": "floor"
+        },
+        "angles": [
+          96,
+          -93.6,
+          -2.4,
+          0
+        ],
+        "duration": 5
+      }
+    ]
+  },
+  "results": {},
+  "notice": ""
+}

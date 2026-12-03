@@ -1,0 +1,478 @@
+{
+  "version": 3,
+  "name": "QA reference — kitchen",
+  "scenario": "kitchen",
+  "lang": "en",
+  "base": {
+    "x": -70,
+    "z": 168.4812003501742,
+    "yaw": 0,
+    "mobile": true
+  },
+  "joints": [
+    {
+      "id": "shoulder",
+      "name": "Lift",
+      "axis": "x",
+      "length": 80,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": 33.796854901955605
+    },
+    {
+      "id": "wrist",
+      "name": "Tool pitch",
+      "axis": "x",
+      "length": 20,
+      "width": 14,
+      "min": -180,
+      "max": 180,
+      "angle": -33.796854901955605
+    }
+  ],
+  "parts": [
+    {
+      "id": "neck",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        3,
+        20,
+        4
+      ],
+      "size": [
+        18,
+        20,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "high-backbone",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        7.2,
+        30,
+        8
+      ],
+      "size": [
+        2,
+        40,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "handle-hook",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        7.2,
+        51.5,
+        4.5
+      ],
+      "size": [
+        2,
+        13,
+        4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "support-front",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        6.65,
+        49.5,
+        2.5
+      ],
+      "size": [
+        3.1,
+        1,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "support-back",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        6.65,
+        54.5,
+        2.5
+      ],
+      "size": [
+        3.1,
+        1,
+        5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "front-stop",
+      "type": "box",
+      "operation": "add",
+      "position": [
+        7.2,
+        56,
+        6
+      ],
+      "size": [
+        2,
+        1,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "poses": [
+    {
+      "id": "pose-1",
+      "type": "pose",
+      "label": "Thread handle",
+      "angles": [
+        33.796854901955605,
+        -33.796854901955605
+      ],
+      "base": {
+        "x": -70,
+        "z": 128.4812003501742,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-3",
+      "type": "pose",
+      "label": "Lift mug",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": -70,
+        "z": 104.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-5",
+      "type": "pose",
+      "label": "Carry mug",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": 50,
+        "z": 104.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 8,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-7",
+      "type": "pose",
+      "label": "Place mug",
+      "angles": [
+        35.53850908821165,
+        -35.53850908821165
+      ],
+      "base": {
+        "x": 50,
+        "z": 127.09800304156802,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-9",
+      "type": "pose",
+      "label": "Unthread hook",
+      "angles": [
+        35.53850908821165,
+        -35.53850908821165
+      ],
+      "base": {
+        "x": 50,
+        "z": 135.098003041568,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-11",
+      "type": "pose",
+      "label": "Lift clear of tray",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": 50,
+        "z": 112.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-12",
+      "type": "pose",
+      "label": "Withdraw",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": 50,
+        "z": 142.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    }
+  ],
+  "program": [
+    {
+      "id": "wait-0",
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "id": "pose-1",
+      "type": "pose",
+      "label": "Thread handle",
+      "angles": [
+        33.796854901955605,
+        -33.796854901955605
+      ],
+      "base": {
+        "x": -70,
+        "z": 128.4812003501742,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-2",
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "id": "pose-3",
+      "type": "pose",
+      "label": "Lift mug",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": -70,
+        "z": 104.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-4",
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "id": "pose-5",
+      "type": "pose",
+      "label": "Carry mug",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": 50,
+        "z": 104.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 8,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-6",
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "id": "pose-7",
+      "type": "pose",
+      "label": "Place mug",
+      "angles": [
+        35.53850908821165,
+        -35.53850908821165
+      ],
+      "base": {
+        "x": 50,
+        "z": 127.09800304156802,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 4,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-8",
+      "type": "wait",
+      "duration": 1
+    },
+    {
+      "id": "pose-9",
+      "type": "pose",
+      "label": "Unthread hook",
+      "angles": [
+        35.53850908821165,
+        -35.53850908821165
+      ],
+      "base": {
+        "x": 50,
+        "z": 135.098003041568,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-10",
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "id": "pose-11",
+      "type": "pose",
+      "label": "Lift clear of tray",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": 50,
+        "z": 112.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "pose-12",
+      "type": "pose",
+      "label": "Withdraw",
+      "angles": [
+        58.21166938294838,
+        -58.21166938294838
+      ],
+      "base": {
+        "x": 50,
+        "z": 142.14261501141095,
+        "yaw": 0,
+        "mobile": true
+      },
+      "duration": 3,
+      "jointIds": [
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "id": "wait-13",
+      "type": "wait",
+      "duration": 1
+    }
+  ],
+  "attempts": [],
+  "reflection": "Internal integration verification. Students begin with an empty hand editor; this is not a default design.",
+  "sceneRevision": 3
+}

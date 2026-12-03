@@ -1,0 +1,123 @@
+{
+  "tool": "universal-gripper",
+  "physicsHz": 120,
+  "videoDuration": 118,
+  "resultHoldSeconds": 4,
+  "tasks": [
+    {
+      "id": "bin",
+      "status": "success",
+      "duration": 52.999999999997634,
+      "collisions": 0,
+      "drops": 0,
+      "engaged": true,
+      "grasped": false,
+      "pose": {
+        "position": [
+          -109.13337469100952,
+          17.186585068702698,
+          299.4988203048706
+        ],
+        "quaternion": [
+          -0.00011335367162246257,
+          -0.06292788684368134,
+          0.00004987129432265647,
+          0.9980180859565735
+        ]
+      }
+    },
+    {
+      "id": "plant",
+      "status": "success",
+      "duration": 38.29166666666514,
+      "collisions": 0,
+      "drops": 0,
+      "engaged": true,
+      "grasped": false,
+      "pose": {
+        "position": [
+          -474.0025520324707,
+          95.89288234710693,
+          -300.0065326690674
+        ],
+        "quaternion": [
+          -0.00032014993485063314,
+          -0.00003063198528252542,
+          0.00018222724611405283,
+          0.9999999403953552
+        ]
+      }
+    },
+    {
+      "id": "door",
+      "status": "success",
+      "duration": 69.61666666666814,
+      "collisions": 0,
+      "drops": 0,
+      "engaged": true,
+      "grasped": false,
+      "pose": {
+        "position": [
+          49.11625385284424,
+          101.00243091583252,
+          454.84395027160645
+        ],
+        "quaternion": [
+          -0.000031681072869105265,
+          -0.6802579760551453,
+          -0.00002247590418846812,
+          0.7329728603363037
+        ]
+      }
+    },
+    {
+      "id": "parcel",
+      "status": "success",
+      "duration": 61.99999999999712,
+      "collisions": 0,
+      "drops": 0,
+      "engaged": true,
+      "grasped": false,
+      "pose": {
+        "position": [
+          359.98713970184326,
+          81.8762719631195,
+          186.08901500701904
+        ],
+        "quaternion": [
+          2.0579886239602274e-8,
+          0.0049715181812644005,
+          -8.450609811916365e-8,
+          0.9999876618385315
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "axis": "x",
+      "length": 110,
+      "width": 20
+    },
+    {
+      "axis": "x",
+      "length": 90,
+      "width": 16
+    },
+    {
+      "axis": "x",
+      "length": 20,
+      "width": 12
+    },
+    {
+      "axis": "z",
+      "length": 15,
+      "width": 10
+    },
+    {
+      "axis": "y",
+      "length": 30,
+      "width": 10
+    }
+  ]
+}

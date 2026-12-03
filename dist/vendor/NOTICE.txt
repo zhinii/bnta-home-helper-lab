@@ -1,0 +1,4 @@
+Three.js 0.180.0 — Copyright three.js authors — MIT License (THREE-LICENSE).
+Manifold 3.3.2 — Manifold contributors — Apache License 2.0 (MANIFOLD-LICENSE).
+Rapier JavaScript compatibility bindings 0.19.3 — Dimforge and contributors — Apache License 2.0 (RAPIER-LICENSE).
+Source: https://github.com/dimforge/rapier.js
