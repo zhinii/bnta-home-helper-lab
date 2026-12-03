@@ -10,7 +10,9 @@ A browser-based Grade 7 robot design and programming tool. Live: https://zhinii.
 4. **Bin:** adapt the pot arm to turn the bin upright. Record and test the bin program.
 5. **Play all:** replay package → pot → bin. Each segment loads its own saved arm and starting pose; completed objects remain in place. The playback re-tests contact, release and support.
 
-The front door stays open throughout the three-task lesson. Objects move during programming and tested playback. Closing near an object gives bounded grip assistance and shows a holding confirmation. Programming and execution use the same fixed-step physics: blocked arm, base or carried-object moves are rejected before automatic recording. Students can return to an earlier task to improve it. Changing an arm archives that task's previous recording with its old geometry; **Previous attempts** restores it. Later designs and recordings remain available, but later success results need a new test after an earlier task changes.
+The front door stays open throughout the three-task lesson. Objects move during programming and tested playback. Closing near an object gives bounded grip assistance and shows a holding confirmation. Opening a loaded gripper includes a two-second gravity/landing pause in both programming and playback. Objects may fall onto a shelf or the floor; completion still requires the destination and full release. Programming and execution use the same fixed-step physics: blocked arm, base or carried-object moves are rejected before automatic recording. Students can return to an earlier task to improve it. Changing an arm archives that task's previous recording with its old geometry; **Previous attempts** restores it. Later designs and recordings remain available, but later success results need a new test after an earlier task changes.
+
+Programming defaults to a third-person orbit view: drag to rotate, right-drag to pan, scroll/pinch to zoom. Follow robot preserves the chosen angle and zoom, and can be switched off. Top view, Recenter robot, Focus object and Walk view remain available. The TCP guide casts vertically from the jaw centre to the physical floor or shelf, with a landing marker and clearance readout. Camera controls do not add recorded moves.
 
 Each visit starts fresh. **Save** downloads all three designs, programs and previous attempts in one JSON file. **Open** resumes that file. Nothing is sent to a database. Older project files preserve their designs and recordings and require testing in the new package/pot/bin order.
 
@@ -31,6 +33,7 @@ Open http://localhost:8000/. Install development dependencies with `npm ci` befo
 The progression checks cover independent 3/3/4-joint snapshots, automatic movement recording, previous-attempt recovery, JSON reopening, locked task order and cumulative object state. The physical replay uses ordinary recorded joint/base positions, with no scripted object placement or success overrides.
 
 ```sh
+node qa/gravity-camera-tests.mjs
 node qa/teaching-preview-tests.mjs
 node qa/task-sequence-tests.mjs
 node qa/task-sequence-physics.mjs

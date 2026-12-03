@@ -187,7 +187,7 @@ export class TaskSimulation{
   const pose=this.objectPose,pos=pose.position,sc=this.scenario,source=sc.source||[-90,53,-30],target=sc.target||[110,43,-70],ts=sc.targetSize||[74,80,74],bounds=this._bounds(pose.quaternion),bottom=pos[1]+bounds.min[1],support=this._supportState();
   const upright=sc.upright??['kitchen','garden','gardening'].includes(sc.id),up=rotate(pose.quaternion,[0,1,0]),angle=Math.acos(Math.max(-1,Math.min(1,up[1])))*180/Math.PI;
   this._tilted=upright&&angle>(sc.maxTiltDegrees??20);this._peakTilt=Math.max(this._peakTilt||0,angle);this._tipTime=this._tilted?this._tipTime+dt:0;
-  if(this._tipTime>=.2&&!this._uprightViolation){this._uprightViolation=true;this._event('tip','tip');}
+  if(this._tipTime>=.2&&!this._uprightViolation&&(!sc.allowGravityRelease||this.graspJoint)){this._uprightViolation=true;this._event('tip','tip');}
   const moveThreshold=Math.min(25,Math.max(3,Math.hypot(target[0]-source[0],target[2]-source[2])*.1));this.hasMoved||=Math.hypot(pos[0]-source[0],pos[2]-source[2])>moveThreshold;
   const sourceY=sc.sourceSurfaceY??(source[1]-this.dimensions[1]/2),liftHeight=Math.max(2,Math.min(7,this.dimensions[1]*.2));
   if(!this.hasLifted&&bottom>sourceY+liftHeight){this.hasLifted=true;this._event('lift','lift');}
@@ -199,7 +199,7 @@ export class TaskSimulation{
   if(!supported&&this._unsupportedStartBottom===null)this._unsupportedStartBottom=bottom;
   if(!supported)this._unsupportedStartBottom=Math.max(this._unsupportedStartBottom,bottom);
   const unsafeRelease=upright&&this.hasEngaged&&released&&this._unsupportedStartBottom!==null&&this._unsupportedStartBottom-bottom>releaseLimit;
-  const fell=this.hasEngaged&&released&&((!inside&&bottom<Math.max(sourceY,this._highestBottom)-fallDistance)||unsafeRelease);
+  const fell=this.hasEngaged&&released&&(sc.allowGravityRelease?bottom< -80:((!inside&&bottom<Math.max(sourceY,this._highestBottom)-fallDistance)||unsafeRelease));
   if(fell&&!this._dropEpisode){this._dropEpisode=true;this._drops++;this._dropReason=unsafeRelease?'unsafeRelease':'outside';this._event('drop',unsafeRelease?'uncontrolledDrop':'drop',unsafeRelease?{limit:releaseLimit}:{});}
   if(supported)this._unsupportedStartBottom=null;
   const resting=magnitude(this.objectBody.linvel())<.055&&magnitude(this.objectBody.angvel())<.25;

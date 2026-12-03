@@ -76,6 +76,7 @@ export function createWalkCamera({camera,element,pad,map,onChange=()=>{},onTap=(
  function stopAll(){const old=drag;drag=null;lookX=lookY=0;const button=held;stopMotion();if(old&&!old.locked)release(element,old.id);if(button)release(button.button,button.id);}
  function leaveMouseLook(){lockRequested=false;if(document.pointerLockElement===element)document.exitPointerLock?.();}
  function drawMap(){
+  if(!enabled){position={x:camera.position.x,z:camera.position.z};const direction=camera.getWorldDirection(new THREE.Vector3());yaw=Math.atan2(-direction.x,-direction.z);}
   const r=getRobot(),key=JSON.stringify([position,yaw,r]);if(key===lastMap)return;lastMap=key;
   const room=ROOMS.find(r=>r.id===roomAt(position.x,position.z))?.name||'Hallway';map.querySelector('.map-location').textContent=room;
   map.querySelector('[data-view-position]').setAttribute('transform',`translate(${position.x} ${position.z}) rotate(${-yaw*180/Math.PI})`);
@@ -150,7 +151,7 @@ export function createWalkCamera({camera,element,pad,map,onChange=()=>{},onTap=(
  window.addEventListener('blur',()=>{stopAll();leaveMouseLook();showStatus();});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAll();leaveMouseLook();showStatus();}});
  return {
   setEnabled(value){stopAll();leaveMouseLook();enabled=value;pad.hidden=map.hidden=!value;document.body.dataset.camera=value?'walk':'editor';updateControls();if(value){camera.fov=67;camera.near=2;camera.updateProjectionMatrix();sync();}},
-  visit(id){const v=ROOM_VIEWS[id]||ROOM_VIEWS.home;setView(v.target,v.position);},lookAt:setView,refresh:sync,stop(){stopAll();leaveMouseLook();showStatus();},
+  visit(id){const v=ROOM_VIEWS[id]||ROOM_VIEWS.home;setView(v.target,v.position);},lookAt:setView,refresh:sync,refreshMap:drawMap,stop(){stopAll();leaveMouseLook();showStatus();},
   step(dt){
    if(!enabled)return;if(!Number.isFinite(dt)||dt<0){stopAll();showStatus();return;}
    if(dt>=.5){
