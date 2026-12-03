@@ -5,7 +5,7 @@ A browser-based Grade 7 robot design and programming tool. Live: https://zhinii.
 ## Student sequence
 
 1. **Package:** begin with the supplied mobile base and zero links. Add joints and links, checking the scaled side/top diagrams and live 3D view. Try a three-axis arm.
-2. **Program the package:** every base, joint and gripper movement records automatically. Camera motion and reviewing saved points do not record. Review, edit, reorder, add waits or undo movements, then test the recording.
+2. **Program the package:** forward/backward/left/right base arrows and every joint slider appear together, with separate turning and gripper controls. Every base, joint and gripper movement records automatically. Camera motion and reviewing saved points do not record. Review, edit, reorder, add waits or undo movements, then test the recording.
 3. **Pot:** after a successful package task, adapt a copy of that arm. Change its reach or joints as needed, then record and test the pot program.
 4. **Bin:** adapt the pot arm to turn the bin upright. Record and test the bin program.
 5. **Play all:** replay package → pot → bin. Each segment loads its own saved arm and starting pose; completed objects remain in place. The playback re-tests contact, release and support.
