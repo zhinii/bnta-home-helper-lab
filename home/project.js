@@ -297,16 +297,16 @@ export function normalizeProject(raw) {
   if(result.programs[activeId].length)validateOrFail(result.design,result.programs[activeId]);
   for(const index of order) {
     const id=TASK_IDS[index],arm=result.taskDesigns[id],record=raw.results?.[id];
-    if(raw.sceneFingerprint!==result.sceneFingerprint||!arm||!record?.success||!result.programs[id].length)continue;
+    if(raw.sceneFingerprint!==result.sceneFingerprint||!arm||!(record?.success||record?.attempted)||!result.programs[id].length)continue;
     try {
       if(record.fingerprint!==designFingerprint(arm)||record.movesFingerprint!==programFingerprint(result.programs[id]))continue;
       const initial=pose(record.startPose,arm),end=pose(record.endPose,arm);
-      if(!samePose(initial,result.taskStarts[id]||{base:arm.base,angles:arm.joints.map(j=>j.angle),grip:'open'})||!samePose(end,result.programs[id].at(-1)))continue;
+      if(!samePose(initial,result.taskStarts[id]||{base:arm.base,angles:arm.joints.map(j=>j.angle),grip:'open'})||(record.success&&!samePose(end,result.programs[id].at(-1))))continue;
       const objectState=savedObjectState(record,HOME_TASKS[index]);
-      result.results[id]={success:true,fingerprint:record.fingerprint,movesFingerprint:record.movesFingerprint,startPose:initial,endPose:end,objectPose:objectState.pose,objectState};
+      result.results[id]={attempted:true,success:record.success===true,message:label(record.message,record.success?'Task passed.':'Attempt saved. You can continue or improve it later.',500),moveIndex:number(record.moveIndex??result.programs[id].length-1,'Test move',0,result.programs[id].length-1),fingerprint:record.fingerprint,movesFingerprint:record.movesFingerprint,startPose:initial,endPose:end,objectPose:objectState.pose,objectState};
     } catch { /* Keep the design and recording, discard stale success evidence. */ }
   }
-  // A saved completion cannot skip an unfinished earlier task.
+  // Attempted tasks unlock the next task even when the physical test did not pass.
   let gap=false;for(const index of order){const id=TASK_IDS[index];if(!result.results[id])gap=true;else if(gap)delete result.results[id];}
   const unfinished=order.findIndex(i=>!result.results[TASK_IDS[i]]);
   if(unfinished>=0&&order.indexOf(result.activeTask)>unfinished){

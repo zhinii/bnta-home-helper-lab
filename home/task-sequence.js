@@ -26,7 +26,7 @@ export function archiveCurrentProgram(p,oldDesign){
   delete p.taskStarts[id];invalidateTask(p,id);rememberDesign(p);
 }
 export function canOpenTask(p,id){
-  return TASK_ORDER.includes(id)&&TASK_ORDER.slice(0,TASK_ORDER.indexOf(id)).every(key=>p.results[key]?.success);
+  return TASK_ORDER.includes(id)&&TASK_ORDER.slice(0,TASK_ORDER.indexOf(id)).every(key=>(p.results[key]?.success||p.results[key]?.attempted));
 }
 export function restoreAttempt(p,index){
   const id=activeId(p),attempts=p.archives[id]||[],attempt=attempts[index];
@@ -38,7 +38,7 @@ export function restoreAttempt(p,index){
   invalidateTask(p,id);p.draft=null;p.stage='program';
 }
 export function openTask(p,id){
-  if(!TASK_ORDER.includes(id)||!canOpenTask(p,id))throw Error('Complete the previous task first.');
+  if(!TASK_ORDER.includes(id)||!canOpenTask(p,id))throw Error('Test the previous task first. It does not have to pass.');
   rememberDesign(p);
   const previous=TASK_ORDER[TASK_ORDER.indexOf(id)-1];
   p.design=copy(p.taskDesigns[id]||p.taskDesigns[previous]||p.design);
@@ -78,17 +78,17 @@ export function openDoorState(){
 }
 export function completedBefore(p,id=activeId(p),records=p.results){
   const states={door:openDoorState()};
-  for(const key of TASK_ORDER.slice(0,TASK_ORDER.indexOf(id)))if(records[key]?.success)states[key]=copy(records[key].objectState||{pose:records[key].objectPose});
+  for(const key of TASK_ORDER.slice(0,TASK_ORDER.indexOf(id)))if(records[key]?.success||records[key]?.attempted)states[key]=copy(records[key].objectState||{pose:records[key].objectPose});
   return states;
 }
 export function makeResult(p,run){
-  return {success:true,fingerprint:designFingerprint(p.design),movesFingerprint:programFingerprint(p.programs[activeId(p)]),startPose:taskStart(p),endPose:copy(run.pose),objectPose:copy(run.objectPose),objectState:copy(run.objectState||{pose:run.objectPose})};
+  return {attempted:true,success:run.result.status==='success',message:run.result.message||'',moveIndex:run.result.moveIndex??0,fingerprint:designFingerprint(p.design),movesFingerprint:programFingerprint(p.programs[activeId(p)]),startPose:taskStart(p),endPose:copy(run.pose),objectPose:copy(run.objectPose),objectState:copy(run.objectState||{pose:run.objectPose})};
 }
 /** Build an immutable replay plan. Each segment owns its saved arm and start. */
 export function playbackSegments(p){
   return TASK_ORDER.map(id=>{
     const design=p.taskDesigns[id],moves=p.programs[id],result=p.results[id];
-    if(!design||!moves?.length||!result?.success||result.fingerprint!==designFingerprint(design)||result.movesFingerprint!==programFingerprint(moves))throw Error(`Test and complete the ${TASK_LABELS[id].toLowerCase()} task first.`);
+    if(!design||!moves?.length||!(result?.success||result?.attempted)||result.fingerprint!==designFingerprint(design)||result.movesFingerprint!==programFingerprint(moves))throw Error(`Test the ${TASK_LABELS[id].toLowerCase()} program first. It does not have to pass.`);
     return {id,design:copy(design),startPose:taskStart(p,id),moves:copy(moves)};
   });
 }
