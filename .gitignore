@@ -1,9 +1,0 @@
-node_modules/
-.openai/*.local.*
-*.tgz
-
-# Local credentials and editor state
-.env
-.env.*
-!.env.example
-.DS_Store
