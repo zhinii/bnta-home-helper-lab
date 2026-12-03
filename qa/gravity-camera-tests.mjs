@@ -36,11 +36,11 @@ console.log('PASS release 40 cm above shelf, visible fall frames, landing, misse
 
 const camera=new THREE.PerspectiveCamera(50,1.4,.1,6000),controls={target:new THREE.Vector3(),update(){camera.lookAt(this.target);camera.updateMatrixWorld();}};
 const inspection=createInspectionCamera(camera,controls),points=[[0,0,0],[40,180,0],[160,60,30],[200,60,-30]];
-inspection.focus(points,{x:0,z:0});for(const point of points){const screen=new THREE.Vector3(...point).project(camera);assert(Math.abs(screen.x)<.95&&Math.abs(screen.y)<.95,'robot fits inside viewport');}
+inspection.focus(points,{x:0,z:0},{behind:false});for(const point of points){const screen=new THREE.Vector3(...point).project(camera);assert(Math.abs(screen.x)<.95&&Math.abs(screen.y)<.95,'robot fits inside viewport');}
 const offset=camera.position.clone().sub(controls.target),rotation=camera.quaternion.clone();inspection.follow({x:35,z:-12});assert(camera.position.clone().sub(controls.target).distanceTo(offset)<1e-8);assert(camera.quaternion.angleTo(rotation)<1e-8);
-inspection.setFollowing(false,{x:35,z:-12});const fixed=camera.position.clone();inspection.follow({x:70,z:0});assert(camera.position.equals(fixed));
-inspection.focus(points,{x:70,z:0},{top:true});assert(camera.position.y>controls.target.y+200);
-console.log('PASS camera framing, follow preserves angle/zoom, free view and overhead framing.');
+inspection.disable();const fixed=camera.position.clone();inspection.follow({x:70,z:0});assert(camera.position.equals(fixed));
+inspection.focus(points,{x:70,z:0},{behind:false,top:true});assert(camera.position.y>controls.target.y+200);
+console.log('PASS camera framing, design preview follow preserves angle/zoom, disabled view and overhead framing.');
 
 const guide=createTCPGuide(HOME_COLLIDERS),pose={position:[360,135,214],quaternion:[-Math.SQRT1_2,0,0,Math.SQRT1_2]};
 const tcp=gripperTCP(pose);assert(Math.abs(tcp.z-180)<1e-8);

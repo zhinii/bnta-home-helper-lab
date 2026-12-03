@@ -4,14 +4,14 @@ import {batchStaticScene} from '../studio/batch-scene.js';
 export function createHome(){
  const group=new THREE.Group();group.name='Family home';
  const materials=new Map(),geometries=new Set(),cameraShell=[];
- function shell(m,roof=false){m.userData.noBatch=true;m.userData.cameraRoof=roof;m.material=m.material.clone();materials.set(`shell-${cameraShell.length}`,m.material);cameraShell.push(m);return m;}
+ function shell(m,roof=false){m.userData.noBatch=true;m.userData.cameraRoof=roof;m.userData.cameraCastShadow=m.castShadow;m.material=m.material.clone();m.material.side=THREE.DoubleSide;materials.set(`shell-${cameraShell.length}`,m.material);cameraShell.push(m);return m;}
  const mat=(color,extra={})=>{const key=color+JSON.stringify(extra);if(!materials.has(key))materials.set(key,new THREE.MeshStandardMaterial({color,roughness:.82,...extra}));return materials.get(key)};
  function mesh(geometry,color,parent=group,position=[0,0,0],extra={}){geometries.add(geometry);const m=new THREE.Mesh(geometry,mat(color,extra));m.position.fromArray(position);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
  const cube=(size,p,color,parent=group,extra={})=>mesh(new THREE.BoxGeometry(...size),color,parent,p,extra);
  const cylinder=(rt,rb,h,p,color,parent=group)=>mesh(new THREE.CylinderGeometry(rt,rb,h,16),color,parent,p);
  const sphere=(r,p,color,parent=group)=>mesh(new THREE.SphereGeometry(r,10,7),color,parent,p);
  function line(a,b,width,color,parent=group){const delta=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const m=cylinder(width,width,delta.length(),a,color,parent);m.position.fromArray(a.map((v,i)=>(v+b[i])/2));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());return m;}
- for(const d of HOME_COLLIDERS){if(d.name==='window plant')continue;const m=cube(d.size,d.center,d.color,group,d.kind==='glass'?{transparent:true,opacity:.23,depthWrite:false}:{});m.name=d.name;if(d.kind==='glass')m.castShadow=false;if(['wall','roof'].includes(d.kind))shell(m,d.kind==='roof');}
+ for(const d of HOME_COLLIDERS){if(d.name==='window plant')continue;const m=cube(d.size,d.center,d.color,group,d.kind==='glass'?{transparent:true,opacity:.23,depthWrite:false}:{});m.name=d.name;if(d.kind==='glass')m.castShadow=false;if(['wall','roof','frame'].includes(d.kind))shell(m,d.kind==='roof');}
  // Distinct room surfaces, plank seams and rugs give scale without hiding objects.
  cube([475,.3,490],[-255,.2,-250],'#c5d0cc');cube([250,.4,260],[375,.3,15],'#c1d1d4');
  for(let x=-490;x<500;x+=35)cube([.55,.2,890],[x,.13,-50],'#bda17c');
@@ -104,6 +104,7 @@ export function createHome(){
  const parcel=new THREE.Group();basket(parcel,[32,24,30],1.2,'#d69a45',{handleWidth:25,handleHeight:6,handleCenterY:6});cube([32,1.2,30],[0,11.4,0],'#d69a45',parcel);cube([5,.4,30.3],[0,12.2,0],'#e2c795',parcel);cube([13,10,.4],[0,0,15.2],'#f3ecd9',parcel);objects.parcel=parcel;
  const door=new THREE.Group();door.name='Outward-opening front door';cube([110,200,4],[0,0,0],'#6b9299',door);
  for(const sign of[-1,1]){for(const y of[-52,42])cube([83,65,.7],[0,y,sign*2.4],'#82a4a9',door);cube([12,27,1],[42,-6,sign*3],'#e9c879',door);line([39,-6,sign*4],[48,-6,sign*4],1.5,'#827258',door);}objects.door=door;
+ door.traverse(m=>{if(m.isMesh)shell(m);});
  for(const t of HOME_TASKS){const o=objects[t.id];o.position.fromArray(t.source);o.quaternion.fromArray(t.scenario.sourceQuaternion||[0,0,0,1]);o.userData.taskId=t.id;}
  // A consistent, depth-tested cue distinguishes the three pickup objects.
  const highlights=new Map();
@@ -129,8 +130,13 @@ export function createHome(){
  const allGeometries=new Set(geometries);group.traverse(o=>{if(o.geometry)allGeometries.add(o.geometry)});
  function updateCameraCutaway(enabled,camera,targets=[]){
   const blocked=new Set();
-  if(enabled){group.updateMatrixWorld(true);for(const point of targets){const end=new THREE.Vector3(...point),direction=end.clone().sub(camera.position),ray=new THREE.Raycaster(camera.position,direction.clone().normalize(),0,Math.max(0,direction.length()-3));for(const hit of ray.intersectObjects(cameraShell,false))blocked.add(hit.object);}}
-  for(const m of cameraShell){m.visible=!(enabled&&m.userData.cameraRoof);const faded=enabled&&blocked.has(m);m.material.opacity=faded?.15:1;m.material.transparent=faded;m.material.depthWrite=!faded;}
+  if(enabled){
+   group.updateMatrixWorld(true);door.updateMatrixWorld(true);
+   // Rays alone miss a camera inside a solid or very close to its near plane.
+   for(const m of cameraShell){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const local=m.worldToLocal(camera.position.clone()),bounds=m.geometry.boundingBox.clone().expandByScalar(12);if(bounds.containsPoint(local))blocked.add(m);}
+   for(const point of targets){const end=new THREE.Vector3(...point),direction=end.clone().sub(camera.position),ray=new THREE.Raycaster(camera.position,direction.clone().normalize(),0,Math.max(0,direction.length()-2));for(const hit of ray.intersectObjects(cameraShell,false))blocked.add(hit.object);}
+  }
+  for(const m of cameraShell){m.visible=true;const faded=enabled&&blocked.has(m);m.material.opacity=faded?.1:1;m.material.transparent=faded;m.material.depthWrite=!faded;m.castShadow=!faded&&m.userData.cameraCastShadow;}
  }
  return {group,objects,guides,discoveryCues,setDiscovery,updateCameraCutaway,context:{group:contextGroup},colliders:HOME_COLLIDERS.map(c=>({...c,center:[...c.center],size:[...c.size]})),dispose(){group.removeFromParent();Object.values(objects).forEach(o=>o.removeFromParent());allGeometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }
