@@ -1,4 +1,5 @@
-import {TASK_ORDER,TASK_LABELS,activeId,taskIndex,rememberDesign,taskStart,archiveCurrentProgram,restoreAttempt,canOpenTask,openTask,prepareRecording,recordMovement,invalidateTask,completedBefore,makeResult,playbackSegments} from './task-sequence.js';
+import {createTeachingPreview} from './teaching-preview.js';
+import {TASK_ORDER,TASK_LABELS,activeId,taskIndex,rememberDesign,taskStart,archiveCurrentProgram,restoreAttempt,canOpenTask,openTask,prepareRecording,recordMovement,createRecordedMovement,invalidateTask,completedBefore,makeResult,playbackSegments} from './task-sequence.js';
 import {createSequenceRun} from './sequence-run.js';
 import {GRIPPER_TYPE,isGripper,gripState,gripperMesh,createGripperVisual} from '../studio/gripper.js';
 import {taskDrawing} from './task-drawings.js';
@@ -48,6 +49,7 @@ const preview=()=>HOME_TASKS[previewTask]||HOME_TASKS[0];
 let state=createProject(),history=[],ready=false,selectedJoint=0,selectedPart=0,toolMode='shape',programMode='drive',selectedMove=0,page=0,smallMove=false,toolReference=0,programError='',measuring=false,measurePoints=[],run=null,runSaved=false,editingMove=null;
 let previousProject=null,draftSaveTimer=null,insertingPoint=false;
 let playbackOriginal=null,replaySegment=-1;
+let teachingPreview=null,teachingKey=null,teachingState=null;
 let previewDirty=false,previewOrigin=null,contactCache={key:null,result:null};
 const allowNavigation=createNavigationGate();
 let graphicsFallback=false,lastDraw=0,graphicsRevision=0,lastDrawKey='',lastRunUiKey='';
@@ -85,7 +87,7 @@ function mutate(fn,{design=false}={}){
 }
 function startPose(){return taskStart(state);}
 function resetLive(){previewDirty=false;livePose=state.stage==='program'?recordedPose(moves(),moves().length-1,startPose()):startPose();}
-function stopRun(){disposeGroup(collisionGuide);collisionGuide=null;if(waterStream)waterStream.visible=false;if(run){run.dispose();run=null;}if(playbackOriginal){state=playbackOriginal;playbackOriginal=null;replaySegment=-1;}runSaved=false;}
+function stopRun(){teachingPreview?.dispose();teachingPreview=null;teachingKey=null;teachingState=null;disposeGroup(collisionGuide);collisionGuide=null;if(waterStream)waterStream.visible=false;if(run){run.dispose();run=null;}if(playbackOriginal){state=playbackOriginal;playbackOriginal=null;replaySegment=-1;}runSaved=false;}
 function setStage(stage){if(['base','arm','tool'].includes(stage))stage='explore';designPreview=null;stopRun();if(stage==='explore'){prepareDesignPlan(state);state.designPlan.task=TASK_ORDER.indexOf(activeId(state));}if(stage==='program')prepareRecording(state);toolOnRobot=false;state.stage=stage;programError='';editingMove=null;insertingPoint=false;measuring=false;measurePoints=[];if(measureLine){scene.remove(measureLine);measureLine.geometry.dispose();measureLine.material.dispose();measureLine=null;}if(['explore','base','arm','tool','program'].includes(stage)){resetLive();selectedMove=Math.min(selectedMove,Math.max(0,moves().length-1));page=Math.floor(selectedMove/6);}save();if(ready){syncObjects();rebuild();render();focusStage();}}
 function navigateNext(event){
  if(!allowNavigation(event))return;
@@ -171,7 +173,7 @@ function previewPlannedArm(index,key,value){
  updateDesignPreview();diagramBinding?.update(designPreview||state.design,{selected:index,view:state.designPlan.view,context:previewForTask(state.designPlan.task,state.designPlan.pose)});
  const input=$(`[data-number="${key}"]`),range=$(`[data-range="${key}"]`);if(input)input.value=Number(value.toFixed(1));if(range)range.value=value;
 }
-function syncGripper(){const value=gripState(livePose);robot?.setGripper(value,run?.result.gripperGap);editorGripper?.update(value);graphicsRevision++;}
+function syncGripper(){const value=gripState(livePose);robot?.setGripper(value,run?.result.gripperGap??(state.stage==='program'?teachingState?.gripperGap:undefined));editorGripper?.update(value);graphicsRevision++;}
 function gripperButtons(){return isGripper(state.design)?`<div class="gripper-controls" role="group" aria-label="Gripper"><span>Gripper</span><button data-grip="open" aria-pressed="${gripState(livePose)==='open'}">Open</button><button data-grip="closed" aria-pressed="${gripState(livePose)==='closed'}">Close</button></div>`:'';}
 function bindGripperButtons(recording=false){$$('[data-grip]').forEach(b=>b.onclick=()=>{const previous=clone(livePose);livePose.grip=b.dataset.grip;syncGripper();if(recording)markPreviewChanged(previous);render();});}
 function needsStandardBase(){const b=state.design.base,d=standardBase();return !state.baseChosen||!state.basePlaced||Object.keys(d).some(k=>b[k]!==d[k]);}
@@ -227,7 +229,8 @@ function render(){
  $('#exportTool')?.addEventListener('click',()=>{download(binarySTL(handData),'home-helper-tool.stl');toast('Tool exported at 1:10 scale for printing.');});$('#saveComplete')?.addEventListener('click',saveFile);
  if(['arm','tool'].includes(s))renderConstructionCheck(panel);
  if(['explore','program'].includes(s)&&state.archives[activeId(state)]?.length){panel.insertAdjacentHTML('beforeend',`<button id=previousAttempts>Previous attempts (${state.archives[activeId(state)].length})</button>`);$('#previousAttempts').onclick=showPreviousAttempts;}
- bindTaskPrograms();$('#contextTitle').textContent=s==='complete'?'Home missions complete':s==='tool'?'One gripper for all three tasks':s==='base'?'Choose your wheels and starting point':s==='arm'?'Build your robot':s==='intro'?'Your three tasks':s==='explore'?'Make a plan, then try it':task().title;$('#contextText').textContent=s==='complete'?'Save your robot and programs.':s==='tool'?'Open to release · close to hold':s==='base'?'Click an open part of the floor.':s==='arm'?'Check how the joints move together.':s==='program'?'Robot movements record automatically. Test the recording to move the object.':s==='explore'?'Design this task, then program it. Earlier arms and recordings stay saved.':s==='test'?'Watch, test and improve.':s==='intro'?'Review the object and its goal before building.':preview().cue;
+ bindTaskPrograms();$('#contextTitle').textContent=s==='complete'?'Home missions complete':s==='tool'?'One gripper for all three tasks':s==='base'?'Choose your wheels and starting point':s==='arm'?'Build your robot':s==='intro'?'Your three tasks':s==='explore'?'Make a plan, then try it':task().title;$('#contextText').textContent=s==='complete'?'Save your robot and programs.':s==='tool'?'Open to release · close to hold':s==='base'?'Click an open part of the floor.':s==='arm'?'Check how the joints move together.':s==='program'?'Movements record automatically. Pickup and collisions are checked as you move.':s==='explore'?'Design this task, then program it. Earlier arms and recordings stay saved.':s==='test'?'Watch, test and improve.':s==='intro'?'Review the object and its goal before building.':preview().cue;
+ if(s==='program')refreshTeachingPreview();
  updateViewButtons();if(s!=='intro')$('#sceneMessage').textContent='';updateNavigation();renderMarkers();drawRoute();updateJointGuide();if(['arm','tool','program'].includes(s))showContactGuide(currentContact());if(placementGhost)placementGhost.visible=false;
  if(focused&&!focused.isConnected){const replacement=focusId?document.getElementById(focusId):focusData.length?[...panel.querySelectorAll('button,input')].find(e=>focusData.every(([k,v])=>e.dataset[k]===v)):null;replacement?.focus({preventScroll:true});}
 }
@@ -239,7 +242,7 @@ function updateNavigation(){
  next.textContent=s==='intro'?'Design for the package':s==='explore'?`Program ${label.toLowerCase()}`:s==='program'?`Test & save ${label.toLowerCase()}`:nextId?`Design for the ${TASK_LABELS[nextId].toLowerCase()}`:'Finish & play all';
  let hint='';
  if(s==='explore'){hint=id==='parcel'?'When your arm is ready, program this task.':'Your previous task’s design and recording stay saved.';next.disabled=!state.design.joints.length||!handData?.valid||needsStandardBase();if(!state.design.joints.length)hint='Add your first link. For the package, try a three-axis arm.';}
- if(s==='program'){const check=validateMoves(state.design,moves());next.disabled=!check.valid||!handData?.valid||editingMove!==null||!startCheck().valid||!startingContact().valid;hint=editingMove!==null?'Update or cancel the point edit first.':!moves().length?'Move the base, a joint or the gripper. It records automatically.':'Test the saved movements. Success saves this task’s arm and program.';}
+ if(s==='program'){const check=validateMoves(state.design,moves());next.disabled=!check.valid||!handData?.valid||editingMove!==null||!startCheck().valid||!startingContact().valid||!!teachingState?.fault;hint=editingMove!==null?'Update or cancel the point edit first.':!moves().length?'Move the base, a joint or the gripper. It records automatically.':'Test the saved movements. Success saves this task’s arm and program.';}
  if(s==='test'){next.disabled=run?.result.status!=='success';hint=next.disabled?'Improve the arm or recording, then test again.':'Task saved. Continue by adapting a copy of this arm.';}
  $('#stepHint').textContent=hint;
 }
@@ -269,11 +272,12 @@ function renderProgram(panel){
   if($('#moveTime')){let shownTime=$('#moveTime').value;const commitTime=e=>{if(e.target.value===shownTime)return;const r=readBuilderNumber(e.target.value,.1,120,'Move time');if(!r.ok){e.target.value=chosen.duration;toast(r.message);return;}if(r.value===chosen.duration)return;shownTime=String(r.value);programError='';changeMoves(()=>{chosen.duration=r.value;});};$('#moveTime').onchange=commitTime;$('#moveTime').onblur=commitTime;$('#moveTime').onkeydown=e=>{if(e.key==='Enter'){commitTime(e);e.target.blur();}};}
   $$('[data-move]').forEach(b=>b.onclick=()=>{previewDirty=false;selectedMove=+b.dataset.move;livePose=recordedPose(moves(),selectedMove,startPose());robot.update(livePose.angles,livePose.base);syncGripper();render();});$('#prevPage')?.addEventListener('click',()=>selectProgramPage(page-1));$('#nextPage')?.addEventListener('click',()=>selectProgramPage(page+1));$('#deleteMove')?.addEventListener('click',()=>changeMoves(()=>{moves().splice(selectedMove,1);selectedMove=Math.max(0,selectedMove-1);}));$('#earlier')?.addEventListener('click',()=>changeMoves(()=>{const a=moves();[a[selectedMove-1],a[selectedMove]]=[a[selectedMove],a[selectedMove-1]];selectedMove--;}));$('#later')?.addEventListener('click',()=>changeMoves(()=>{const a=moves();[a[selectedMove+1],a[selectedMove]]=[a[selectedMove],a[selectedMove+1]];selectedMove++;}));$('#insertPoint')?.addEventListener('click',()=>{insertingPoint=true;editingMove=selectedMove+1;livePose=recordedPose(moves(),selectedMove,startPose());previewOrigin=clone(livePose);previewDirty=false;programMode='drive';robot.update(livePose.angles,livePose.base);syncGripper();save();render();focusRobot();});$('#editPosition')?.addEventListener('click',()=>{previewDirty=false;insertingPoint=false;editingMove=selectedMove;livePose=recordedPose(moves(),selectedMove,startPose());previewOrigin=clone(livePose);saveDraft();robot.update(livePose.angles,livePose.base);syncGripper();programMode='drive';render();focusRobot();});
  }
+ $('#fixTeachingPoint')?.addEventListener('click',()=>{if(!teachingState?.fault)return;selectedMove=teachingState.fault.index;editingMove=selectedMove;insertingPoint=false;programMode='drive';previewDirty=false;livePose=recordedPose(moves(),selectedMove,startPose());previewOrigin=clone(livePose);robot.update(livePose.angles,livePose.base);render();});
  bindGripperButtons(true);$('#undoLastMovement')?.addEventListener('click',()=>{if(!moves().length)return;changeMoves(()=>moves().pop());livePose=recordedPose(moves(),moves().length-1,startPose());robot.update(livePose.angles,livePose.base);syncGripper();render();});$('#record')?.addEventListener('click',captureMove);$('#waitMove')?.addEventListener('click',()=>{const index=selectedMove;programError='';changeMoves(()=>{selectedMove=insertWaitAfter(moves(),index);});toast('5-second wait added after the selected position.');});$('#cancelEdit')?.addEventListener('click',()=>{livePose=recordedPose(moves(),insertingPoint?editingMove-1:editingMove,startPose());editingMove=null;insertingPoint=false;previewDirty=false;programError='';save();robot.update(livePose.angles,livePose.base);syncGripper();render();updateJointGuide();});$('#startPosition')?.addEventListener('click',()=>{livePose=recordedPose(moves(),moves().length-1,startPose());previewDirty=false;robot.update(livePose.angles,livePose.base);syncGripper();programError='';save();render();focusRobot();});
 
 }
 function selectProgramPage(nextPage){programError='';previewDirty=false;page=Math.max(0,Math.min(nextPage,Math.floor(Math.max(0,moves().length-1)/6)));selectedMove=page*6;const m=moves()[selectedMove];if(m){livePose=recordedPose(moves(),selectedMove,startPose());robot.update(livePose.angles,livePose.base);syncGripper();}render();}
-function recordButtons(){return gripperButtons()+ (editingMove!==null?`<div class="record-row"><button id="record" class="primary">${insertingPoint?'Insert position':'Update position'}</button><button id="cancelEdit">Cancel</button></div>`:'')+`<div class="recording-summary"><div class="program-count" role="status">${moves().length} movements saved${editingMove===null?' automatically':''}</div>${editingMove===null?`<button id="undoLastMovement" ${moves().length?'':'disabled'}>Undo last</button>`:''}</div>`;}
+function recordButtons(){return gripperButtons()+`<div class=grip-feedback role=status><span id=gripStatus></span><button id=fixTeachingPoint hidden>Fix blocked point</button></div>`+ (editingMove!==null?`<div class="record-row"><button id="record" class="primary">${insertingPoint?'Insert position':'Update position'}</button><button id="cancelEdit">Cancel</button></div>`:'')+`<div class="recording-summary"><div class="program-count" role="status">${moves().length} movements saved${editingMove===null?' automatically':''}</div>${editingMove===null?`<button id="undoLastMovement" ${moves().length?'':'disabled'}>Undo last</button>`:''}</div>`;}
 
 function changeMoves(fn){mutate(()=>{fn();({selectedMove,page}=programSelection(selectedMove,moves().length));invalidateTask(state);});if(programMode==='moves'){livePose=recordedPose(moves(),selectedMove,startPose());previewDirty=false;robot.update(livePose.angles,livePose.base);syncGripper();}syncObjects();}
 function moveName(previous,current){const travel=Math.hypot(current.base.x-previous.base.x,current.base.z-previous.base.z)>.01,turn=Math.abs(current.base.yaw-previous.base.yaw)>.01,arm=current.angles.some((v,i)=>Math.abs(v-previous.angles[i])>.01);return [travel?'Travel':'',turn?'Turn':'',arm?'Arm':'',gripState(previous)!==gripState(current)?(gripState(current)==='closed'?'Close gripper':'Open gripper'):''].filter(Boolean).join(' + ')||'Hold';}
@@ -287,18 +291,49 @@ function captureMove(){
  changeMoves(()=>{if(editingMove===null||insertingPoint){const m=makeMove(livePose,moveName(previous,livePose));m.duration=Math.max(1,Math.hypot(m.base.x-previous.base.x,m.base.z-previous.base.z)/80,...m.angles.map((a,i)=>Math.abs(a-previous.angles[i])/35));moves().splice(index,0,m);selectedMove=index;page=Math.floor(index/6);}else updateRecordedPose(moves()[index],livePose,moveName(previous,livePose));editingMove=null;insertingPoint=false;});drawRoute();toast(`Position ${selectedMove+1} recorded. ${moves().length<2?'Move again to add the next position.':'Test your positions when ready.'}`);
 }
 function drive(direction){const p=clone(livePose),d=smallMove?2:30,a=p.base.yaw*Math.PI/180;if(direction==='turnLeft')p.base.yaw+=smallMove?2:15;else if(direction==='turnRight')p.base.yaw-=smallMove?2:15;else{const forward=direction==='forward'?-d:direction==='back'?d:0,side=direction==='left'?-d:direction==='right'?d:0;p.base.x+=side*Math.cos(a)+forward*Math.sin(a);p.base.z+=-side*Math.sin(a)+forward*Math.cos(a);}p.base.yaw=((p.base.yaw+180)%360+360)%360-180;applyLive(p);}
+function teachingPoints(pose=livePose){
+ if(editingMove!==null){
+  const before=editingMove?moves()[editingMove-1]:startPose(),point=createRecordedMovement(before,pose);
+  if(!insertingPoint&&moves()[editingMove])point.duration=moves()[editingMove].duration;
+  return [...moves().slice(0,editingMove),point];
+ }
+ return programMode==='moves'?moves().slice(0,selectedMove+1):moves();
+}
+function refreshTeachingPreview(pose=livePose){
+ if(!ready||state.stage!=='program'||!isGripper(state.design)||!handData?.valid||!state.design.joints.length)return null;
+ const completed=priorObjects(),key=JSON.stringify([activeId(state),designFingerprint(state.design),startPose(),completed]);
+ if(key!==teachingKey){teachingPreview?.dispose();teachingPreview=createTeachingPreview({design:state.design,handMesh:handData,task:task(),startPose:startPose(),completedObjects:completed,colliders:home.colliders});teachingKey=key;}
+ teachingState=teachingPreview.sync(teachingPoints(pose));
+ const object=home.objects[task().id];object.position.fromArray(teachingState.objectPose.position);object.quaternion.fromArray(teachingState.objectPose.quaternion);object.updateMatrixWorld(true);
+ const label=$('#gripStatus');if(label){label.textContent=teachingState.message;label.parentElement.dataset.state=teachingState.fault?'blocked':teachingState.grasped?'holding':teachingState.ready?'ready':'open';}
+ const fix=$('#fixTeachingPoint');if(fix){fix.hidden=!teachingState.fault||editingMove!==null;fix.textContent=`Fix point ${(teachingState.fault?.index??0)+1}`;}
+ syncGripper();return teachingState;
+}
+function checkTeachingMove(previous){
+ if(samePose(previous,livePose))return {valid:true};
+ if(!isGripper(state.design))return {valid:true};
+ if(editingMove!==null){
+  const status=refreshTeachingPreview();
+  if(status?.fault){const message=status.message;refreshTeachingPreview(previous);return {valid:false,message};}
+  return {valid:true};
+ }
+ refreshTeachingPreview(previous);
+ return teachingPreview.attempt(createRecordedMovement(previous,livePose));
+}
 function markPreviewChanged(previous){
+ const check=checkTeachingMove(previous);
+ if(!check.valid){livePose=clone(previous);refreshTeachingPreview();robot.update(livePose.angles,livePose.base);syncGripper();showProgramError(check.message);updateJointGuide();toast(check.message);return false;}
  if(state.stage==='program'&&editingMove===null){
   try{const point=recordMovement(state,previous,livePose);if(point){selectedMove=moves().length-1;page=Math.floor(selectedMove/6);}}
   catch(error){livePose=clone(previous);robot.update(livePose.angles,livePose.base);syncGripper();showProgramError(error.message);toast(error.message);const angle=$(`#teachAngle-${selectedJoint}`),slider=$(`#teachRange-${selectedJoint}`);if(angle)angle.value=livePose.angles[selectedJoint];if(slider)slider.value=livePose.angles[selectedJoint];}
   previewDirty=false;previewOrigin=null;
   const count=$('.program-count');if(count)count.textContent=`${moves().length} movements saved automatically`;
   const tab=$('[data-mode="moves"]');if(tab)tab.textContent=`Positions (${moves().length})`;const undoLast=$('#undoLastMovement');if(undoLast)undoLast.disabled=!moves().length;
-  save();updateNavigation();drawRoute();return;
+  refreshTeachingPreview();save();updateNavigation();drawRoute();return true;
  }
-if(!previewDirty)previewOrigin=clone(previous);previewDirty=!samePose(previewOrigin,livePose);const programTab=$('[data-mode="moves"]');if(programTab)programTab.disabled=previewDirty||editingMove!==null;$$('[data-task]').forEach(b=>b.disabled=previewDirty||editingMove!==null||!reachableTasks(state).includes(+b.dataset.task));const count=$('.program-count');if(count)count.textContent=recordingGuidance({count:moves().length,dirty:previewDirty,editing:editingMove!==null,inserting:insertingPoint,index:editingMove});const record=$('#record');if(record)record.disabled=editingMove===null&&!previewDirty;const reset=$('#startPosition');if(reset)reset.hidden=!previewDirty;ensureRobotVisible(true);saveDraft();updateNavigation();}
+if(!previewDirty)previewOrigin=clone(previous);previewDirty=!samePose(previewOrigin,livePose);const programTab=$('[data-mode="moves"]');if(programTab)programTab.disabled=previewDirty||editingMove!==null;$$('[data-task]').forEach(b=>b.disabled=previewDirty||editingMove!==null||!reachableTasks(state).includes(+b.dataset.task));const count=$('.program-count');if(count)count.textContent=recordingGuidance({count:moves().length,dirty:previewDirty,editing:editingMove!==null,inserting:insertingPoint,index:editingMove});const record=$('#record');if(record)record.disabled=editingMove===null&&!previewDirty;const reset=$('#startPosition');if(reset)reset.hidden=!previewDirty;refreshTeachingPreview();ensureRobotVisible(true);saveDraft();updateNavigation();return true;}
 function showProgramError(message){programError=message;const el=$('#programError');if(el)el.textContent=message;$('.rehearsal')?.classList.toggle('hidden',!!message||programMode==='moves');}
-function applyLive(p){const result=validateHomeMotion(state.design,livePose,p,motionOptions());if(!result.valid){programError=result.message;showProgramError(programError);return false;}const previous=livePose;livePose=p;robot.update(livePose.angles,livePose.base);syncGripper();programError='';showProgramError('');updateJointGuide();markPreviewChanged(previous);return true;}
+function applyLive(p){const result=validateHomeMotion(state.design,livePose,p,motionOptions());if(!result.valid){programError=result.message;showProgramError(programError);return false;}const previous=livePose;livePose=p;robot.update(livePose.angles,livePose.base);syncGripper();programError='';showProgramError('');updateJointGuide();return markPreviewChanged(previous);}
 function beginTest(){if(!startingContact().valid){programError=startingContact().message;render();return;}if(editingMove!==null||previewDirty){programError=editingMove!==null?'Update or cancel this point first.':'Record your change or reset the preview first.';render();return;}if(!startCheck().valid){programError=startCheck().message;render();return;}const check=validateMoves(state.design,moves());if(!check.valid){programError=check.errors[0];render();return;}stopRun();rememberDesign(state);state.stage='test';resetLive();syncObjects();run=createHomeRun({design:state.design,handMesh:handData,task:task(),startPose:startPose(),moves:clone(moves()),colliders:home.colliders,completedObjects:priorObjects()});runSaved=false;finishRun();save();render();focusRobot();}
 function finishRun(){
  if(!run||runSaved||!['success','failed'].includes(run.result.status))return;
@@ -337,7 +372,7 @@ function syncObjects(){
  if(!home)return;
  const records=playbackOriginal?run?.completedObjects||{}:completedBefore(state);
  if(state.stage==='complete'&&!playbackOriginal)for(const id of TASK_ORDER)if(state.results[id])records[id]=state.results[id].objectState||{pose:state.results[id].objectPose};
- syncTaskObjects(home.objects,HOME_TASKS,records,{complete:true});explorationDoor?.sync(state.stage);
+ syncTaskObjects(home.objects,HOME_TASKS,records,{complete:true});explorationDoor?.sync(state.stage);if(state.stage==='program')refreshTeachingPreview();
 }
 function updateWater(water){if(!water){if(waterStream)waterStream.visible=false;return;}setWaterLevel(water.volume,water.capacity);let stream=water.stream;if(water.filling&&!stream){const p=home.objects[task().id].position;stream={from:task().scenario.waterStation.position,to:[p.x,p.y+8,p.z],aimed:true};}if(!waterStream){waterStream=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x209acc}));scene.add(waterStream);}waterStream.visible=!!stream;if(stream){waterStream.geometry.dispose();waterStream.geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...stream.from),new THREE.Vector3(...stream.to)]);waterStream.material.color.set(stream.aimed?0x209acc:0xc48d53);}}
 

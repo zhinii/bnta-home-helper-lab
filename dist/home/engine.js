@@ -66,7 +66,7 @@ function footprintIntersects(base, obstacle, profile) {
     Math.abs(dx * s + dz * c) < bz + as * ax + ac * az - margin;
 }
 
-/** Checks data and base clearance; full arm/tool contact is evaluated on playback. */
+/** Checks data and base clearance; shared physics checks arm, tool and object contact. */
 export function validateHomePose(design, pose, {colliders = HOME_COLLIDERS, floorRegions = FLOOR_REGIONS} = {}) {
   const bad = message => ({valid: false, message});
   if (!design || !Array.isArray(design.joints) || !design.joints.length) return bad('Add at least one arm link before recording moves.');
@@ -232,7 +232,7 @@ export function taskColliders(task,completedObjects={},colliders=HOME_COLLIDERS)
  }return all;
 }
 
-function failureMessage(metrics, task, event) {
+export function failureMessage(metrics, task, event) {
   if (metrics.collisions) return event?.message || 'The robot touched an obstacle. Change the highlighted move.';
   if (metrics.uprightViolation) return 'The object tipped too far. Keep it upright while carrying it.';
   if (metrics.drops) return 'The object fell. Support it until it rests on the destination.';
@@ -243,6 +243,29 @@ function failureMessage(metrics, task, event) {
   if (metrics.touchingHand || metrics.touchingRobot) return 'Move the tool away after placing the object.';
   if (!metrics.destinationSupported) return 'The object is not resting on its destination. Change the carry and lowering moves.';
   return 'Let the object settle upright before finishing.';
+}
+
+export function homeMoveDuration(from,to,duration=1){
+ const distance=Math.hypot(to.base.x-from.base.x,to.base.z-from.base.z),turn=Math.abs(normalizeAngle(to.base.yaw-from.base.yaw));
+ const jointTurn=Math.max(0,...to.angles.map((v,j)=>Math.abs(v-from.angles[j])));
+ return Math.max(.1,duration,distance/70,turn/60,jointTurn/45);
+}
+export function createHomeSimulation({design,handMesh,task,startPose,completedObjects={},colliders=HOME_COLLIDERS,onEvent=()=>{}}){
+ const initialObject=taskObjectState(task,completedObjects);
+ const scenario={...task.scenario,source:initialObject.pose.position,sourceQuaternion:initialObject.pose.quaternion,initialWater:initialObject.water,target:task.scenario.objective==='water'?task.scenario.target:task.target||task.scenario.target};
+ const Simulation=scenario.objective==='door'?DoorSimulation:scenario.objective==='water'?WaterSimulation:scenario.objective==='upright'||task.id==='basket'?BasketSimulation:TaskSimulation;
+ const simulation=new Simulation({scenario,colliders:taskColliders(task,completedObjects,colliders),handMesh,onEvent});
+ const fk=forwardKinematics(design,startPose.angles,startPose.base);
+ simulation.setHandPose(fk.handPose,true);simulation.setRobotBodies(fk.bodies,true);
+ if(handMesh.gripper&&gripState(startPose)==='closed')simulation.setGripperState('closed',{empty:true});
+ return simulation;
+}
+export function advanceHomeSimulation(simulation,design,pose,dt){
+ const fk=forwardKinematics(design,pose.angles,pose.base);
+ simulation.setHandPose(fk.handPose);simulation.setRobotBodies(fk.bodies);
+ const grip=simulation.setGripperState(gripState(pose));
+ if(grip.valid)simulation.step(dt);
+ return grip;
 }
 
 /** Runs one student-authored program against a single dynamic task object.
@@ -272,40 +295,30 @@ export function createHomeRun({design, handMesh, task, startPose, moves = [], co
     const check = validateHomeMotion(model, previous, next, options);
     if (!check.valid) { index = i; fail(`Move ${i + 1}: ${check.message}`); break; }
     if (move.duration !== undefined && (!finite(move.duration) || move.duration <= 0 || move.duration > 600)) { index = i; fail(`Move ${i + 1}: use a duration from 0.1 to 600 seconds.`); break; }
-    const distance = Math.hypot(next.base.x - previous.base.x, next.base.z - previous.base.z), turn = Math.abs(normalizeAngle(next.base.yaw - previous.base.yaw));
-    const jointTurn = Math.max(0, ...next.angles.map((v, j) => Math.abs(v - previous.angles[j])));
-    // Duration is enlarged, never shortened, to keep travel and joint motion
-    // understandable and reduce violent contact from an accidental short value.
-    const duration = Math.max(.1, move.duration ?? 1, distance / 70, turn / 60, jointTurn / 45);
+    const duration = homeMoveDuration(previous,next,move.duration??1);
     program.push({id: move.id, name: move.name || `Move ${i + 1}`, from: clone(previous), to: clone(next), duration});
     previous = next;
   }
-  if (status === 'running') {
-    const scenario = {...taskData.scenario, source: initialObject.pose.position, sourceQuaternion: initialObject.pose.quaternion, initialWater:initialObject.water, target: taskData.scenario.objective === 'water' ? taskData.scenario.target : taskData.target || taskData.scenario.target};
-    const Simulation = scenario.objective === 'door' ? DoorSimulation : scenario.objective === 'water' ? WaterSimulation : scenario.objective === 'upright' || taskData.id === 'basket' ? BasketSimulation : TaskSimulation;
-    simulation = new Simulation({scenario, colliders: allColliders, handMesh, onEvent: report});
-    const fk = forwardKinematics(model, pose.angles, pose.base);
-    simulation.setHandPose(fk.handPose, true); simulation.setRobotBodies(fk.bodies, true);if(handMesh.gripper&&gripState(start)==='closed')simulation.setGripperState('closed',{empty:true});
-  }
+  if(status==='running')simulation=createHomeSimulation({design:model,handMesh,task:taskData,startPose:start,completedObjects,colliders,onEvent:report});
   const totalDuration = program.reduce((sum, move) => sum + move.duration, 0) + 2;
   const currentMetrics = () => simulation?.metrics || retainedMetrics;
   const result = () => {
     const metrics = currentMetrics();
     return {...metrics, status, message: status==='running' && metrics.water ? metrics.message : message, moveIndex: Math.min(index, Math.max(0, moves.length - 1)), moveCount: moves.length, moveName: program[index]?.name || (index >= program.length ? 'Check placement' : `Move ${index + 1}`), elapsed, progress: Math.min(100, Math.round(elapsed / Math.max(.1, totalDuration) * 100)), objectProgress: metrics.progress, taskSuccess: status === 'success', settling: index >= program.length && status === 'running', events: [...events]};
   };
+  let pendingTime=0;
   const step = (dt = DT) => {
     if (status !== 'running' || !finite(dt) || dt <= 0 || !simulation) return result();
-    let remaining = Math.min(dt, .25);
-    while (remaining > 1e-9 && status === 'running') {
-      const increment = Math.min(DT, remaining); remaining -= increment; elapsed += increment;
+    pendingTime += Math.min(dt, .25);
+    while (pendingTime >= DT-1e-9 && status === 'running') {
+      const increment = DT; pendingTime = Math.max(0,pendingTime-DT); elapsed += increment;
       eventIndex = Math.min(index, Math.max(0, moves.length - 1));
       if (index < program.length) {
         const move = program[index]; segmentTime += increment;
         pose = interpolateHomePose(move.from, move.to, Math.min(1, segmentTime / move.duration));
         if (segmentTime >= move.duration - 1e-8) { pose = clone(move.to); segmentTime = 0; index++; }
       } else settle += increment;
-      const fk = forwardKinematics(model, pose.angles, pose.base);
-      simulation.setHandPose(fk.handPose); simulation.setRobotBodies(fk.bodies);const grip=simulation.setGripperState(gripState(pose));if(!grip.valid){index=eventIndex;fail(`Point ${eventIndex+1}: ${grip.message}`);break;}simulation.step(increment);
+      const grip=advanceHomeSimulation(simulation,model,pose,increment);if(!grip.valid){index=eventIndex;fail(`Point ${eventIndex+1}: ${grip.message}`);break;}
       const metrics = simulation.metrics;
       if (metrics.collisions || metrics.drops || metrics.uprightViolation) { index = eventIndex; fail(`Move ${eventIndex + 1}: ${failureMessage(metrics, taskData, lastCollision)}`); }
       else if (index >= program.length && settle >= 2 - 1e-8) {
