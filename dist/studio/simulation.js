@@ -55,7 +55,7 @@ export class TaskSimulation{
  _createWorld(){
   this.world=new RAPIER.World({x:0,y:-9.81,z:0});this.world.timestep=FIXED_DT;this.world.integrationParameters.numSolverIterations=10;
   this.queue=new RAPIER.EventQueue(true);this.tags=new Map();this.environmentHandles=new Set();this.handHandles=new Set();this.objectHandles=new Set();this.robotBodies=[];
-  this.handObjectContacts=new Set();this.robotObjectContacts=new Set();this.objectEnvironmentContacts=new Set();this.contactPairs=new Set();
+  this.handObjectContacts=new Set();this.robotObjectContacts=new Set();this.objectEnvironmentContacts=new Set();this.contactPairs=new Set();this.blockingContacts=new Map();
   this.accumulator=0;this.settleTime=0;this.hasLifted=false;this.hasMoved=false;this.hasEngaged=false;this._elapsed=0;this._collisions=0;this._drops=0;this._success=false;this._tilted=false;this._uprightViolation=false;this._tipTime=0;this._peakTilt=0;this._pathValid=true;this._destinationSupported=false;this._progress=0;this._distance=0;this._dropEpisode=false;this._dropRecoveryTime=0;this._unsupportedStartBottom=null;this._dropReason=null;this._highestBottom=-Infinity;this._lastStatus='ready';this._message('ready');
   const names=this.scenario.destinationSupportNames;
   for(const d of this.environment){
@@ -154,12 +154,12 @@ export class TaskSimulation{
   this.robotDescriptors=descriptors.map(d=>({...d,position:[...d.position],quaternion:[...d.quaternion],size:[...d.size]}));
   descriptors.forEach((d,i)=>{const tag=this.tags.get(this.robotBodies[i].collider.handle);if(tag)tag.descriptor=d;if(immediate){const p=validPose(d),body=this.robotBodies[i].body,pos=xyz(p.position,S),q=quat(p.quaternion);body.setTranslation(pos,true);body.setRotation(q,true);body.setNextKinematicTranslation(pos);body.setNextKinematicRotation(q);}});
  }
- step(dt=FIXED_DT){if(!this.world||!Number.isFinite(dt)||dt<0)return this.metrics;this.accumulator+=Math.min(dt,.1);let remaining=Math.floor((this.accumulator+1e-10)/FIXED_DT);while(this.accumulator+1e-10>=FIXED_DT){this._advanceKinematic(this.handBody,this.handPose,1/remaining);this.robotBodies.forEach((b,i)=>this._advanceKinematic(b.body,this.robotDescriptors[i],1/remaining));this.world.step(this.queue);this._elapsed+=FIXED_DT;remaining--;this.queue.drainCollisionEvents((a,b,start)=>this._collision(a,b,start));this._evaluate(FIXED_DT);this.accumulator-=FIXED_DT;}return this.metrics;}
+ step(dt=FIXED_DT){if(!this.world||!Number.isFinite(dt)||dt<0)return this.metrics;this.accumulator+=Math.min(dt,.1);let remaining=Math.floor((this.accumulator+1e-10)/FIXED_DT);while(this.accumulator+1e-10>=FIXED_DT){this._advanceKinematic(this.handBody,this.handPose,1/remaining);this.robotBodies.forEach((b,i)=>this._advanceKinematic(b.body,this.robotDescriptors[i],1/remaining));this.world.step(this.queue);this._elapsed+=FIXED_DT;remaining--;this.queue.drainCollisionEvents((a,b,start)=>this._collision(a,b,start));this._checkBlockingContacts();this._evaluate(FIXED_DT);this.accumulator-=FIXED_DT;}return this.metrics;}
  _advanceKinematic(body,target,alpha){const p=body.translation(),q=body.rotation(),from=[q.x,q.y,q.z,q.w];let to=target.quaternion;if(from.reduce((s,v,i)=>s+v*to[i],0)<0)to=to.map(v=>-v);const rotation=normalQuaternion(from.map((v,i)=>v+(to[i]-v)*alpha));body.setNextKinematicTranslation({x:p.x+(target.position[0]*S-p.x)*alpha,y:p.y+(target.position[1]*S-p.y)*alpha,z:p.z+(target.position[2]*S-p.z)*alpha});body.setNextKinematicRotation(quat(rotation));}
  _collision(a,b,start){
   const ta=this.tags.get(a),tb=this.tags.get(b);if(!ta||!tb)return;const key=pairKey(a,b),roles=[ta.role,tb.role];
   const track=set=>{if(start)set.add(key);else set.delete(key);};
-  if(roles.includes('object')){if(start&&this.graspJoint&&roles.includes('environment')){const e=ta.role==='environment'?ta:tb;const allowed=[...(this.scenario.sourceSupportNames||[]),...(this.scenario.destinationSupportNames||[])];if(!allowed.includes(e.name)){this._collisions++;this._event('collision','collision',{part:'carried object',obstacle:e.name});}}if(roles.includes('hand')){track(this.handObjectContacts);if(start)this.hasEngaged=true;}if(roles.includes('robot'))track(this.robotObjectContacts);if(roles.includes('environment'))track(this.objectEnvironmentContacts);return;}
+  if(roles.includes('object')){if(!start)this.blockingContacts.delete(key);if(start&&this.graspJoint&&roles.includes('environment')){const e=ta.role==='environment'?ta:tb;const allowed=[...(this.scenario.sourceSupportNames||[]),...(this.scenario.destinationSupportNames||[])];if(!allowed.includes(e.name))this._blockingContact(a,b,'collision',{part:'carried object',obstacle:e.name},true);}if(roles.includes('hand')){track(this.handObjectContacts);if(start)this.hasEngaged=true;}if(roles.includes('robot'))track(this.robotObjectContacts);if(roles.includes('environment'))track(this.objectEnvironmentContacts);return;}
   const env=ta.role==='environment'?ta:tb.role==='environment'?tb:null,moving=ta.role==='hand'||ta.role==='robot'?ta:tb.role==='hand'||tb.role==='robot'?tb:null;
   let self=false;
   if(env&&moving){if(moving.role==='robot'&&isSelectedBaseSupportContact(this.scenario,moving.descriptor,env.descriptor))return;if((/^(floor|ground|paving)/i.test(env.name)||this.scenario.robotBaseSupportNames?.includes(env.name))&&(moving.kind==='base'||moving.kind==='wheel'||/base|wheel/i.test(moving.name)))return;}
@@ -167,7 +167,21 @@ export class TaskSimulation{
    if(ta.role==='hand'&&tb.ignoreHand||tb.role==='hand'&&ta.ignoreHand)return;
    if(ta.adjacentIds?.includes(tb.id)||tb.adjacentIds?.includes(ta.id))return;self=true;
   }else return;
-  if(start&&!this.contactPairs.has(key)){this.contactPairs.add(key);this._collisions++;this._event('collision',self?'selfCollision':'collision',{part:self?ta.name:moving.name,obstacle:self?tb.name:env.name});}else if(!start)this.contactPairs.delete(key);
+  if(start&&!this.contactPairs.has(key)){this.contactPairs.add(key);this._blockingContact(a,b,self?'selfCollision':'collision',{part:self?ta.name:moving.name,obstacle:self?tb.name:env.name});}else if(!start){this.contactPairs.delete(key);this.blockingContacts.delete(key);}
+ }
+ // House lessons allow a 2 mm contact margin. A touch remains recoverable;
+ // pushing further into the surface is still rejected in teaching and replay.
+ _blockingContact(a,b,message,params,carried=false){
+  if(!this.scenario.contactTolerance){this._collisions++;this._event('collision',message,params);return;}
+  this.blockingContacts.set(pairKey(a,b),{a,b,message,params,carried,reported:false});
+ }
+ _checkBlockingContacts(){
+  for(const contact of this.blockingContacts.values()){
+   if(contact.reported||contact.carried&&!this.graspJoint)continue;
+   const a=this.world.getCollider(contact.a),b=this.world.getCollider(contact.b);
+   const hit=a&&b?a.contactCollider(b,.01):null;
+   if(hit&&hit.distance < -this.scenario.contactTolerance*S){contact.reported=true;this._collisions++;this._event('collision',contact.message,contact.params);}
+  }
  }
  _bounds(q){
   if(this.scenario.objectShape==='sphere'||this.scenario.id==='classroom'){const r=this.dimensions[1]/2;return{min:[-r,-r,-r],max:[r,r,r]};}

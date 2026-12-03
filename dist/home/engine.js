@@ -254,7 +254,7 @@ export function homeMoveDuration(from,to,duration=1){
 }
 export function createHomeSimulation({design,handMesh,task,startPose,completedObjects={},colliders=HOME_COLLIDERS,onEvent=()=>{}}){
  const initialObject=taskObjectState(task,completedObjects);
- const scenario={...task.scenario,allowGravityRelease:true,source:initialObject.pose.position,sourceQuaternion:initialObject.pose.quaternion,initialWater:initialObject.water,target:task.scenario.objective==='water'?task.scenario.target:task.target||task.scenario.target};
+ const scenario={...task.scenario,allowGravityRelease:true,contactTolerance:.2,source:initialObject.pose.position,sourceQuaternion:initialObject.pose.quaternion,initialWater:initialObject.water,target:task.scenario.objective==='water'?task.scenario.target:task.target||task.scenario.target};
  const Simulation=scenario.objective==='door'?DoorSimulation:scenario.objective==='water'?WaterSimulation:scenario.objective==='upright'||task.id==='basket'?BasketSimulation:TaskSimulation;
  const simulation=new Simulation({scenario,colliders:taskColliders(task,completedObjects,colliders),handMesh,onEvent});
  const fk=forwardKinematics(design,startPose.angles,startPose.base);

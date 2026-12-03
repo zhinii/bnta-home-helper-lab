@@ -322,24 +322,24 @@ function checkTeachingMove(previous){
   if(status?.fault){const message=status.message;refreshTeachingPreview(previous);return {valid:false,message};}
   return {valid:true};
  }
- refreshTeachingPreview(previous);
- return teachingPreview.attempt(createRecordedMovement(previous,livePose));
+ const status=refreshTeachingPreview(previous);
+ return teachingPreview.attempt(createRecordedMovement(status?.fault?teachingPreview.pose:previous,livePose));
 }
 function markPreviewChanged(previous){
  const check=checkTeachingMove(previous);
  if(!check.valid){livePose=clone(previous);refreshTeachingPreview();robot.update(livePose.angles,livePose.base);syncGripper();showProgramError(check.message);updateJointGuide();toast(check.message);return false;}
  if(state.stage==='program'&&editingMove===null){
   if(check.releaseFrames?.length)teachingFall={frames:check.releaseFrames,started:performance.now()};
-  try{const point=recordMovement(state,previous,livePose);if(point){selectedMove=moves().length-1;page=Math.floor(selectedMove/6);}}
+  try{if(check.repairedIndex!==undefined){const index=check.repairedIndex,point=moves()[index],before=index?moves()[index-1]:startPose();Object.assign(point,createRecordedMovement(before,livePose),{id:point.id});invalidateTask(state);selectedMove=index;page=Math.floor(index/6);toast(`Point ${index+1} corrected. Keep programming.`);}else{const point=recordMovement(state,previous,livePose);if(point){selectedMove=moves().length-1;page=Math.floor(selectedMove/6);}}}
   catch(error){livePose=clone(previous);robot.update(livePose.angles,livePose.base);syncGripper();showProgramError(error.message);toast(error.message);const angle=$(`#teachAngle-${selectedJoint}`),slider=$(`#teachRange-${selectedJoint}`);if(angle)angle.value=livePose.angles[selectedJoint];if(slider)slider.value=livePose.angles[selectedJoint];}
   previewDirty=false;previewOrigin=null;
   const count=$('.program-count');if(count)count.textContent=`${moves().length} movements saved automatically`;
   const tab=$('[data-mode="moves"]');if(tab)tab.textContent=`Positions (${moves().length})`;const undoLast=$('#undoLastMovement');if(undoLast)undoLast.disabled=!moves().length;
-  refreshTeachingPreview();save();updateNavigation();drawRoute();return true;
+  if(check.repairedIndex!==undefined&&check.repairedIndex<moves().length-1){programMode='moves';render();}refreshTeachingPreview();save();updateNavigation();drawRoute();return true;
  }
 if(!previewDirty)previewOrigin=clone(previous);previewDirty=!samePose(previewOrigin,livePose);const programTab=$('[data-mode="moves"]');if(programTab)programTab.disabled=previewDirty||editingMove!==null;$$('[data-task]').forEach(b=>b.disabled=previewDirty||editingMove!==null||!reachableTasks(state).includes(+b.dataset.task));const count=$('.program-count');if(count)count.textContent=recordingGuidance({count:moves().length,dirty:previewDirty,editing:editingMove!==null,inserting:insertingPoint,index:editingMove});const record=$('#record');if(record)record.disabled=editingMove===null&&!previewDirty;const reset=$('#startPosition');if(reset)reset.hidden=!previewDirty;refreshTeachingPreview();ensureRobotVisible(true);saveDraft();updateNavigation();return true;}
 function showProgramError(message){programError=message;const el=$('#programError');if(el)el.textContent=message;$('.rehearsal')?.classList.toggle('hidden',!!message||programMode==='moves');}
-function applyLive(p){const result=validateHomeMotion(state.design,livePose,p,motionOptions());if(!result.valid){programError=result.message;showProgramError(programError);return false;}const previous=livePose;livePose=p;robot.update(livePose.angles,livePose.base);syncGripper();programError='';showProgramError('');updateJointGuide();return markPreviewChanged(previous);}
+function applyLive(p){const from=teachingState?.fault&&teachingPreview?teachingPreview.pose:livePose,result=validateHomeMotion(state.design,from,p,motionOptions());if(!result.valid){programError=result.message;showProgramError(programError);return false;}const previous=livePose;livePose=p;robot.update(livePose.angles,livePose.base);syncGripper();programError='';showProgramError('');updateJointGuide();return markPreviewChanged(previous);}
 function beginTest(){if(!startingContact().valid){programError=startingContact().message;render();return;}if(editingMove!==null||previewDirty){programError=editingMove!==null?'Update or cancel this point first.':'Record your change or reset the preview first.';render();return;}if(!startCheck().valid){programError=startCheck().message;render();return;}const check=validateMoves(state.design,moves());if(!check.valid){programError=check.errors[0];render();return;}stopRun();rememberDesign(state);state.stage='test';resetLive();syncObjects();run=createHomeRun({design:state.design,handMesh:handData,task:task(),startPose:startPose(),moves:clone(moves()),colliders:home.colliders,completedObjects:priorObjects()});runSaved=false;finishRun();save();render();focusRobot();}
 function finishRun(){
  if(!run||runSaved||!['success','failed'].includes(run.result.status))return;
@@ -403,14 +403,14 @@ function updateViewButtons(){
  updateDoorControl();
  const editor=cameraMode==='editor';$('#homeView').setAttribute('aria-pressed',String(cameraMode==='home'||editor));$('#cityView').setAttribute('aria-pressed','false');$('#jobView').setAttribute('aria-pressed',String(cameraMode==='job'));$('#robotView').setAttribute('aria-pressed',String(cameraMode==='robot'));
  $('#tcpGuide').hidden=!['program','test','complete'].includes(state.stage);$('#tcpGuide').setAttribute('aria-pressed',String(tcpGuideEnabled));$('#topView').hidden=!editor&&!inspection?.enabled;$('#followRobot').hidden=true;if(isRobotChaseStage()){$('#homeView').hidden=true;$('#jobView').hidden=true;$('#topView').hidden=true;$('#robotView').textContent='Reset camera';}else $('#homeView').hidden=false;$('#topView').setAttribute('aria-pressed',String(top));$('#topView').textContent=top?'3D view':'Top view';
- $('#sceneHint').textContent=inspection?.enabled?(inspection.behind?(measuring?'Click floor to move base · camera follows behind':'Behind robot · drag up/down to tilt · scroll/pinch to zoom'):'Drag to orbit · scroll/pinch to zoom'):editor?'Drag to turn the tool · wheel to zoom':measuring?'Tap floor to choose a point · drag to look':state.stage==='intro'?'Choose a task · see its object and goal':'Drag the scene to look around';
+ $('#sceneHint').textContent=inspection?.enabled?(inspection.behind?(measuring?'Click floor to move base · drag to orbit robot':'Drag to orbit robot · scroll/pinch to zoom'):'Drag to orbit · scroll/pinch to zoom'):editor?'Drag to turn the tool · wheel to zoom':measuring?'Tap floor to choose a point · drag to look':state.stage==='intro'?'Choose a task · see its object and goal':'Drag the scene to look around';
 }
 function refreshView(){updateViewButtons();renderMarkers();if(state.stage==='explore'&&exploreMode==='places'){$('#contextTitle').textContent=cameraMode==='room'?focusedRoom.name:'House walkthrough';$$('[data-room]').forEach(b=>{const active=b.dataset.room===(cameraMode==='room'?focusedRoom.id:'all');b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}graphicsRevision++;}
 function beginPlacement(){measuring=true;render();focusHome();$('#sceneMessage').textContent='Click a clear place on the floor to start.';}
 function ensureRobotVisible(){if(inspection?.enabled&&livePose)inspection.follow(livePose.base);}
 function useInspection(points,{overhead=false}={}){
  walk.setEnabled(false);document.body.dataset.camera='orbit';$('#miniMap').hidden=false;
- renderer.domElement.setAttribute('aria-label',isRobotChaseStage()?'Third-person camera behind the robot. Follows movement and turns. Drag up or down to tilt. Scroll or pinch to zoom.':'Robot orbit view. Drag to orbit and scroll to zoom.');
+ renderer.domElement.setAttribute('aria-label',isRobotChaseStage()?'Third-person orbit camera. Drag to look around the robot from any angle. Scroll or pinch to zoom. Follows robot movement and turns.':'Robot orbit view. Drag to orbit and scroll to zoom.');
  inspection.focus(points,livePose?.base||HOME_START,{behind:isRobotChaseStage(),top:overhead});top=overhead;refreshView();
 }
 function robotCameraPoints(){

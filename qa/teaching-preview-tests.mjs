@@ -49,6 +49,13 @@ const t2=createTeachingPreview(args);
 let blockedArm=null;
 for(const angle of [-180,-120,-60,0,180]){const p=structuredClone(f.start);p.angles[0]=angle;p.duration=1;const r=t2.attempt(p);if(!r.valid){blockedArm=p;assert.match(r.message,/touch|collid|floor|ground|obstacle/i);break;}t2.sync([]);}
 assert(blockedArm,'at least one floor/self-colliding arm motion is rejected');
+assert(t2.sync([blockedArm]).fault,'an older saved collision is reported');
+const correction=structuredClone(f.start);correction.base.x+=2;correction.duration=.2;
+const repaired=t2.attempt(correction);assert(repaired.valid,repaired.message);assert.equal(repaired.repairedIndex,0,'joint/base controls can correct a saved fault without Undo');
+assert(!t2.sync([correction]).fault);
+const continuation=structuredClone(correction);continuation.base.x+=2;
+assert(t2.attempt(continuation).valid,'recording continues immediately after correction');
+
 const execution=createHomeRun({...args,moves:[blockedArm]});while(execution.result.status==='running')execution.step(1/120);assert.equal(execution.result.status,'failed');execution.dispose();t2.dispose();
 console.log('PASS teaching and execution both reject an arm collision with a stationary base.');
 
@@ -59,8 +66,23 @@ assert(!carry.sync(points.slice(0,4)).fault);
 const heldBefore=carry.status.objectPose,travel=structuredClone(points[3]);travel.base.z-=100;
 const collision=carry.attempt(travel);assert(!collision.valid);assert.match(collision.message,/carried object touched test overhead beam/);
 assert(carry.status.grasped);assert.deepEqual(carry.status.objectPose,heldBefore);
+const retreat=structuredClone(points[3]);retreat.angles[0]-=1;const recovered=carry.attempt(retreat);assert(recovered.valid,recovered.message);assert(carry.status.grasped,'a different joint moves immediately after a blocked carrying move');
 const replay=createHomeRun({...args,colliders,moves:[...points.slice(0,4),travel]});
 let frame=0;while(replay.result.status==='running')replay.step([1/60,1/144,.021][frame++%3]);
 assert.equal(replay.result.status,'failed');assert.match(replay.result.message,/carried object touched test overhead beam/);
 carry.dispose();replay.dispose();
 console.log('PASS carried-object collision is rejected during teaching and variable-frame-rate replay.');
+
+// Brief contact at a wall must not poison the next movement. Pushing into it still fails.
+const touchScenario={...HOME_TASKS[3].scenario,contactTolerance:.2,source:[-100,12,0]};
+const touch=new TaskSimulation({scenario:touchScenario,colliders:[floor,{name:'test wall',center:[28,100,0],size:[4,100,80]}],handMesh:mesh});
+touch.setHandPose({position:[0,60,0],quaternion:[0,0,0,1]},true);
+for(let i=0;i<4;i++)touch.step(1/120);
+assert.equal(touch.metrics.collisions,0,'touching the wall is recoverable');
+touch.setHandPose({position:[.1,60,0],quaternion:[0,0,0,1]});touch.step(1/120);
+assert.equal(touch.metrics.collisions,0,'one millimetre numerical contact is tolerated');
+touch.setHandPose({position:[-5,60,0],quaternion:[0,0,0,1]});touch.step(1/120);
+assert.equal(touch.metrics.collisions,0,'move away without an undo or reset');
+touch.setHandPose({position:[1,60,0],quaternion:[0,0,0,1]});for(let i=0;i<4;i++)touch.step(1/120);
+assert(touch.metrics.collisions>0,'pushing through a wall remains blocked');touch.dispose();
+console.log('PASS wall touch recovery, deeper collision blocking, immediate joint correction and saved-fault repair without Undo.');

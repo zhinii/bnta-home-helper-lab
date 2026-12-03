@@ -57,17 +57,19 @@ export function createTeachingPreview({design,handMesh,task,startPose,completedO
   },
   attempt(point){
    if(disposed)throw Error('Teaching preview is closed.');
-   if(fault)return {valid:false,message:`Fix saved point ${fault.index+1}: ${fault.message}`};
-   const accepted=points.slice(),result=advance(point);
-   if(!result.valid){restore(accepted);return result;}
-   points.push(copy(point));requested=points.map(key);return result;
+   const repairing=fault?{...fault}:null,accepted=points.slice();
+   // A corrected command can replace a blocked saved point from the last safe
+   // physical pose. A fault is feedback, not a latch that disables all controls.
+   fault=null;const result=advance(point);
+   if(!result.valid){restore(accepted);fault=repairing;return result;}
+   points.push(copy(point));requested=points.map(key);return {...result,...(repairing?{repairedIndex:repairing.index}:{})};
   },
   get pose(){return copy(pose);},
   get status(){
    const m=simulation.metrics,canGrip=!m.grasped&&gripState(pose)==='open'&&gripCandidate(simulation.handPose,simulation.objectPose,simulation.objectPoints).valid;
    const label=task.scenario.objectLabel||task.id;
    return {objectPose:copy(simulation.objectPose),grasped:m.grasped,gripperGap:m.gripperGap,assisted:m.gripAssisted,ready:canGrip,fault:fault?{...fault}:null,
-    message:fault?`Saved point ${fault.index+1}: ${fault.message}`:m.grasped?`Holding ${label}${m.gripAssisted?' · grip assist':''}`:canGrip?`Ready to grip ${label} · press Close`:gripState(pose)==='closed'?'Gripper empty · open and move closer':m.engaged?(m.destinationSupported?`${label} landed on the destination · test to finish`:`${label} released · pick up again if it missed`):'Gripper open · move around the object'};
+    message:fault?`Point ${fault.index+1} is blocked. Adjust a joint or the base to correct it. ${fault.message}`:m.grasped?`Holding ${label}${m.gripAssisted?' · grip assist':''}`:canGrip?`Ready to grip ${label} · press Close`:gripState(pose)==='closed'?'Gripper empty · open and move closer':m.engaged?(m.destinationSupported?`${label} landed on the destination · test to finish`:`${label} released · pick up again if it missed`):'Gripper open · move around the object'};
   },
   dispose(){if(!disposed){simulation.dispose();disposed=true;}}
  };
