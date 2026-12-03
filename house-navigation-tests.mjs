@@ -12,7 +12,7 @@ assert(validateHomeMotion(wheels,start,pose(0,250,15),options).valid);
 assert(!validateHomeMotion(wheels,start,pose(0,230,15),options).valid);
 assert(!validateHomePose(design,pose(-410,230),options).valid,'Sofa blocks the base');
 assert(!validateHomePose(design,pose(0,690),options).valid,'Whole footprint stays on the porch');
-assert(validateHomeMotion(design,pose(100,330),pose(100,470),{colliders:taskColliders('parcel')}).valid,'Fixed-open doorway permits crossing');
+assert(!validateHomeMotion(design,pose(100,330),pose(100,470),{colliders:taskColliders('parcel')}).valid,'Closed door blocks crossing');
 // Household placement stays usable without artificial tool-insertion fixtures.
 assert(!HOME_COLLIDERS.some(c=>/rail|riser|tray/.test(c.name)), 'No raised pickup fixtures remain');
 const shelf=HOME_COLLIDERS.find(c=>c.name==='flower shelf top');

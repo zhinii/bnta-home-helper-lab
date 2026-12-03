@@ -1,16 +1,15 @@
 import * as THREE from '../vendor/three.module.js';
 import {HomeSoftwareRenderer} from './software-renderer.js';
-import {frontDoorPose} from './world-data.js';
 
 /** Fit meaningful scene points in the camera at any viewport shape. Unlike a
  * fixed zoom distance, this keeps the two ends of a long lane visible on phones.
  * Points may be arrays or Three vectors. Padding leaves room for task labels. */
-export function framePoints(camera, controls, points, {top=false,elevation=1.05,azimuth=.75,padding=1.2,minDistance=160,maxDistance=12000}={}) {
+export function framePoints(camera, controls, points, {top=false,elevation=1.05,padding=1.2,minDistance=160,maxDistance=12000}={}) {
   const list=points.filter(Boolean).map(p=>p.isVector3?p.clone():new THREE.Vector3(...p));
   if(!list.length)return;
   const box=new THREE.Box3().setFromPoints(list),center=box.getCenter(new THREE.Vector3());
   const pitch=Number.isFinite(elevation)&&elevation>0?elevation:1.05;
-  const direction=top?new THREE.Vector3(0,1,.0001).normalize():new THREE.Vector3(azimuth,pitch,1).normalize();
+  const direction=top?new THREE.Vector3(0,1,.0001).normalize():new THREE.Vector3(.75,pitch,1).normalize();
   // Keep OrbitControls' fixed world-up convention. A tiny Z offset gives the
   // overhead view a stable north direction without changing that convention.
   camera.up.set(0,1,0);
@@ -43,7 +42,6 @@ export function syncTaskObjects(objects,tasks,results={}, {activeTask=0,complete
   tasks.forEach((task,index)=>{
     const key=task.objectKey||task.id,object=objects[task.id]||objects[key];
     if(!object)return;
-    if(key==='door'){physical.set(key,{object,pose:frontDoorPose(),water:null});return;}
     if(!physical.has(key))physical.set(key,{object,pose:{position:[...task.source],quaternion:[...(task.scenario.sourceQuaternion||[0,0,0,1])]},water:null});
     const result=results[task.id];
     const pose=result?.objectState?.pose||result?.objectPose||result?.pose;

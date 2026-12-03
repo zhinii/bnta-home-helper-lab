@@ -1,58 +1,57 @@
 # Home Helper Lab
 
-A static Grade 7 robot-design lesson. The live entry is `dist/index.html`, using `dist/progression/app.js`. Libraries and demonstration assets are local. Each new visit starts with a bare standard base. Save/Open downloads and restores a JSON project.
+A browser-based Grade 7 robot design and teach-and-repeat programming tool. The live entry point is `dist/index.html`. All libraries are served locally; the student project is stored on the device and can be saved/opened as JSON.
 
-## Run locally
+## Student sequence
 
-The application is static and needs no database, API keys or build step. From the repository root:
+1. Watch the 118-second working demonstration, with chapter controls and direct goal views.
+2. Compare start/finish pictures for the fallen bin, flower pot and doorstep package.
+3. Begin with the supplied standard mobile base and **zero links**. Add each arm link explicitly; choose its joint movement, length and angle. The supplied gripper attaches to the last link.
+4. Edit the arm directly in the side/top diagram. The task object and supports use the same centimetre scale. The linked live 3D view updates immediately; task drawings provide dimensions.
+5. Carry the same arm through bin, pot and package planning; revise it as needed. Smaller screens use view tabs.
+6. Program the robot after planning: move the base, joints and gripper, then record positions. Review, reorder or edit recorded points.
+7. Run the program, inspect contact/placement feedback, and revise the arm or program.
 
-```sh
-python3 -m http.server 8000 --directory dist
-```
+The same robot handles the tipped bin, flower pot and doorstep delivery. Delivery has two linked programs: push the outward-opening door with its latch released, then carry the package through it to the hallway shelf. Objects move during tested playback; planning shows the intended placement, not a success claim. The demonstration is isolated from student projects and never inserts its example arm into their design.
 
-Open `http://localhost:8000/`. Serve the files over HTTP rather than opening `index.html` directly, so JavaScript modules and WebAssembly load correctly.
+## Simulation and scene
 
-To host elsewhere, publish the contents of `dist/`. GitHub Pages can deploy this directory with a Pages workflow. Repository visibility and Pages hosting are configured separately.
+World units represent real centimetres; legacy custom-tool STL output uses a 1:10 model scale. Furniture and navigation share the same collider dimensions. The door uses a Rapier revolute joint with limits, requires actual tool contact and must be open at least 80 degrees with the tool clear. Later jobs retain completed object positions, including the door angle. The model does not assess motor torque, printer tolerances or real-world structural strength.
 
-## Verification
+The canvas fallback uses per-pixel depth testing. GPU shadows are configured but the available browser QA environment has WebGL disabled.
 
-With Node.js installed:
+House projects use a separate storage key. Opening an older hutong project preserves its robot design and starts a new house mission; old routes/results are not applied to a different environment.
 
-```sh
-node qa/continuous-state.mjs
-node qa/continuous-physics.mjs
-node qa/continuous-app-integration.mjs
-```
-
-The browser uses local vendored libraries and their license notices in `dist/vendor/`. Development dependency versions are also recorded in `package.json` and `package-lock.json`.
-
-## Source snapshot
-
-This export matches the Home Helper Lab release from Site source commit `aa476fdf918ffebd3f51e1e61fee358cd3b44a91`, with GitHub setup documentation added and platform-specific hosting identity omitted.
-
-## Student workflow
-
-1. Explore the shared house or start designing immediately. The front door is permanently open.
-2. Add links, choose joint axes, change lengths and attach the gripper. Use the linked 2D diagram and live 3D view.
-3. Choose **Test in house** at any point, including with an incomplete arm. **Design arm** is always available to revise it; a failed test never locks navigation.
-4. Record guided actions or manual joint positions, gripper commands and waits. Reorder, replace or delete actions, then run the selected task.
-5. Continue to the plant and bin tasks with the same evolving arm. Each task starts from the preceding recording's joint endpoint. Placed objects remain in the shared world during practice.
-6. When the arm changes, recordings remain intact with their original geometry. **Update actions for this arm** explicitly adapts them and archives the original. Guided actions are recalculated; manual angles follow joint identities and newly added joints start neutral. Re-test the adapted movements.
-7. **Play all** runs every task with one final arm in the same house. Only the beginning resets; task boundaries inherit the actual preceding pose and keep placed objects as obstacles. The project is complete only after this combined run passes.
-8. **Save project** keeps the arm, all task recordings, current unrecorded pose, task selection, previous versions and object state. **Open** resumes editing; imported pass claims require a new test.
-
-The recommended design progression is three positioning axes for the parcel, wrist pitch for the level pot lift, then wrist roll for the bin. Axis counts guide investigation rather than lock the interface. The incomplete two-axis arm can be tested; the three-axis pot and four-axis bin examples fail for actual movement constraints. Gripper opening is separate from arm-axis count.
-
-## Current release checks
+## Current checks
 
 ```sh
-node qa/continuous-state.mjs
-node qa/continuous-physics.mjs
-node qa/continuous-app-integration.mjs
+node home-design-plan-tests.mjs
+node home-arm-diagram-tests.mjs
+node home-arm-context-tests.mjs
+node home-design-workcell-tests.mjs
+node home-builder-tests.mjs
+node home-gripper-tests.mjs
+node home-gripper-feasibility-tests.mjs
+node hutong-module-tests.mjs
+node hutong-raster-tests.mjs
+node house-project-tests.mjs
+node house-navigation-tests.mjs
+node house-door-tests.mjs
+node house-support-tests.mjs
+node physics-tests.mjs
+node house-feasibility-tests.mjs
 ```
 
-These exercise base-only save/open, open navigation, retained recordings, explicit adaptation and archived designs, draft recovery, starting-pose continuity, real 3/4/5-axis task success, physical failure feedback, prior-object collisions, pause/resume and complete cumulative playback. The full reference program takes about 68.4 simulated seconds. Historical progression tests that assert success-gated navigation, erased recordings or the old overlapping workcells are superseded by these checks.
+Historical `home-*` and `hutong-*` task replays describe previous scene versions. Only the module and raster checks from those suites are shared with the current house.
 
-The lesson checks kinematics, contact, grasp, orientation, release and placement. It does not certify motor torque, manufacturing tolerances or structural strength. A guided example failing to solve a custom geometry does not block manual programming or prove that every possible path is impossible.
+Internal reference programs live in `qa/house-programs.mjs`. They contain ordinary recorded joint/base positions and are not supplied to the student builder. No object pose or success state is scripted by those programs.
 
-The captioned movie and start/finish images are reproduced by `qa/progression-demo-render.mjs`; see `qa/progression-demo-readme.md`. Legacy house and hutong modules remain for saved-file compatibility, but the active lesson now uses one shared house with fixed standard base and all three progressive tasks.
+See qa/HOUSE_USABILITY_AUDIT.md for control coverage, visual findings and verification limits.
+
+## Restored baseline and GitHub Pages
+
+This repository restores Home Helper Lab **version 34**, the version selected after reviewing version 35. Its application files in `dist/` match Site source commit `abd6590ee209b668ee967aba4aa908a58ba0d381` exactly. This version was live at 9:30 p.m. on December 3, 2026 (Beijing time).
+
+`main` contains the source and verification scripts. `gh-pages` publishes the contents of `dist/` at https://zhinii.github.io/bnta-home-helper-lab/.
+
+For local use, run `python3 -m http.server 8000 --directory dist` from this repository, then open http://localhost:8000/. No database, API keys, or build step is required. Student projects save and reopen as JSON files.

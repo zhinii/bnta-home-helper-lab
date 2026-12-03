@@ -16,6 +16,6 @@ for(const [tool,id]of [['hook','plant'],['fork','bin']]){
 const robot=makeRobot(),hand=buildHand(robot.design.parts),{programs}=housePrograms(robot);
 const run=createHomeRun({design:robot.design,handMesh:hand,task:HOME_TASKS[3],startPose:programs.door.at(-1),moves:programs.parcel});
 let ticks=0;while(run.result.status==='running'&&ticks++<80000)run.step(1/120);
-console.log('Permanently open door',run.result.status,run.result.message);
-assert.equal(run.result.status,'success','Package delivery needs no door program or saved door result');run.dispose();
-console.log('PASS unsupported contact tools fail and parcel replay succeeds without a door action.');
+console.log('Skipped door',run.result.status,run.result.message);
+assert.equal(run.result.status,'failed','Package route must not pass through a closed door');run.dispose();
+console.log('PASS unsupported contact tools and closed-door route cannot produce false success.');

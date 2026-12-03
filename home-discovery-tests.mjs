@@ -5,16 +5,16 @@ import {selectedTaskIndices,nextTaskIndex,previousTaskIndex,normalizeDiscovery} 
 import {initHandCAD,buildHand} from './dist/studio/hand-cad.js';
 import {toolParts,TOOL_CHOICES} from './dist/home/tool-choices.js';
 import {createHome} from './dist/home/world.js';
-const fresh=createProject();assert.deepEqual(selectedTaskIndices(fresh),[0,1,3]);assert.equal(fresh.baseChosen,false);assert.equal(fresh.design.joints.length,0);
-for(const [found,expected] of [[['bin'],[0]],[['plant'],[1]],[['parcel'],[3]],[['bin','parcel'],[0,3]],[['plant','bin','parcel'],[0,1,3]]]){
+const fresh=createProject();assert.deepEqual(selectedTaskIndices(fresh),[0,1,2,3]);assert.equal(fresh.baseChosen,false);assert.equal(fresh.design.joints.length,0);
+for(const [found,expected] of [[['bin'],[0]],[['plant'],[1]],[['parcel'],[2,3]],[['bin','parcel'],[0,2,3]],[['plant','bin','parcel'],[0,1,2,3]]]){
  const p={...createProject(),discovery:{found,notes:Object.fromEntries(found.map(id=>[id,'My own explanation'])),reviewed:true}};assert.deepEqual(selectedTaskIndices(p),expected);
  for(let i=0;i<expected.length;i++){p.activeTask=expected[i];assert.equal(previousTaskIndex(p),expected[i-1]??null);assert.equal(nextTaskIndex(p),expected[i+1]??null);}
- const reopened=normalizeProject(p);assert.deepEqual(reopened.discovery.notes,p.discovery.notes);assert.deepEqual(selectedTaskIndices(reopened),[0,1,3]);assert.equal(reopened.activeTask,0);
+ const reopened=normalizeProject(p);assert.deepEqual(reopened.discovery.notes,p.discovery.notes);assert.deepEqual(selectedTaskIndices(reopened),[0,1,2,3]);assert.equal(reopened.activeTask,0);
 }
 assert.throws(()=>normalizeDiscovery({found:['cup']}));assert.deepEqual(normalizeDiscovery({found:['plant','plant'],notes:{plant:'x'},reviewed:false}).found,['plant']);
-const legacy=JSON.parse(fs.readFileSync('qa/house-reference.robot.json','utf8'));delete legacy.discovery;assert.deepEqual(selectedTaskIndices(normalizeProject(legacy)),[0,1,3]);
-const incomplete={...legacy,discovery:{found:['plant'],notes:{plant:'Needs light'},reviewed:false}};assert.deepEqual(selectedTaskIndices(normalizeProject(incomplete)),[0,1,3]);assert.equal(normalizeProject(incomplete).discovery.reviewed,true);
-const home=createHome();assert.deepEqual([...new Set(home.guides.children.map(o=>o.userData.taskId))].sort(),['bin','parcel','plant']);
+const legacy=JSON.parse(fs.readFileSync('qa/house-reference.robot.json','utf8'));delete legacy.discovery;assert.deepEqual(selectedTaskIndices(normalizeProject(legacy)),[0,1,2,3]);
+const incomplete={...legacy,discovery:{found:['plant'],notes:{plant:'Needs light'},reviewed:false}};assert.deepEqual(selectedTaskIndices(normalizeProject(incomplete)),[0,1,2,3]);assert.equal(normalizeProject(incomplete).discovery.reviewed,true);
+const home=createHome();assert.deepEqual([...new Set(home.guides.children.map(o=>o.userData.taskId))].sort(),['bin','door','parcel','plant']);
 assert.deepEqual(home.discoveryCues.children.map(o=>o.userData.taskId).sort(),['bin','parcel','plant'],'Only pickup objects receive discovery cues');
 assert.equal(home.objects.door.userData.movable,false,'Door access is not a fourth pickup task');
 for(const id of ['bin','plant','parcel'])assert.equal(home.objects[id].userData.movable,true);

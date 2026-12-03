@@ -11,7 +11,7 @@ const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const scale=(a,v)=>a.map(x=>x*v);
 const distance=(a,b)=>Math.hypot(...sub(a,b));
-function localDesign(design){return {...design,base:{...design.base,x:0,y:0,z:0,yaw:0}};}
+function localDesign(design){return {...design,base:{...design.base,x:0,y:0,z:0,yaw:0,mobile:true,profile:'standard'}};}
 function boxVertices(center,size,quaternion=[0,0,0,1]){
  const q=new Quaternion(...quaternion),result=[];
  for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])result.push(new Vector3(x*size[0]/2,y*size[1]/2,z*size[2]/2).applyQuaternion(q).add(new Vector3(...center)).toArray());
@@ -44,7 +44,7 @@ export function armDiagramGeometry(design,{view='side',frame=null,context=null}=
  const root=[0,profile.rootHeight,0],baseWorld=view==='top'?[[-profile.halfX,0,profile.halfZ],[profile.halfX,0,-profile.halfZ]]:[[0,0,profile.halfZ],[0,profile.rootHeight,-profile.halfZ]];
  const q=new Quaternion(...fk.handPose.quaternion),origin=new Vector3(...fk.tip);
  const transform=p=>new Vector3(...p).applyQuaternion(q).add(origin).toArray();
- const toolLines=design.joints.length&&design.tool!==null?gripperBoxes().map(b=>boxVertices(b.position,b.size).map(transform)):[];
+ const toolLines=design.joints.length?gripperBoxes().map(b=>boxVertices(b.position,b.size).map(transform)):[];
  const reference=taskReferenceGeometry(context),projected=[...nodes,...baseWorld,...toolLines.flat(),...reference.flatMap(r=>r.vertices)].map(p=>point(p,view));
  if(!frame){const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]),minX=Math.min(-40,...xs),maxX=Math.max(60,...xs),minY=Math.min(-40,...ys),maxY=Math.max(10,...ys);const unit=Math.min((W-150)/Math.max(100,maxX-minX),(H-150)/Math.max(100,maxY-minY));frame={scale:unit,offsetX:(W-(maxX+minX)*unit)/2,offsetY:(H-15-(maxY+minY)*unit)/2};}
  const project=p=>{const [x,y]=point(p,view);return [x*frame.scale+frame.offsetX,y*frame.scale+frame.offsetY];};
@@ -71,7 +71,7 @@ export function solveDiagramDrag(design,index,key,target,{view='side',frame=null
   if(!joint.length)return null;
   const gradient=scale(sub(g.points[index+1],g.points[index]),1/joint.length),denom=dot(gradient,gradient);
   if(denom<1e-8)return null;
-  return round(clamp(joint.length+dot(sub(target,g.points[index+1]),gradient)/denom,joint.minLength??10,joint.maxLength??220));
+  return round(clamp(joint.length+dot(sub(target,g.points[index+1]),gradient)/denom,10,220));
  }
  const axis=g.fk.joints[index].axis,v=sub(end,origin),min=joint.min??-180,max=joint.max??180;
  const score=angle=>{const p=g.project(add(origin,rotate(v,axis,(angle-current)*DEG)));return dot(sub(p,target),sub(p,target))+1e-8*(angle-current)**2;};
@@ -100,7 +100,7 @@ function referenceMarkup(g){
    }
   }
  }
- const label=g.context.label||(g.context.pose==='place'?'Finish: ':'Start: ')+({bin:g.context.pose==='place'?'bin upright':'fallen bin',plant:g.context.pose==='place'?'pot on shelf':'pot on table',parcel:g.context.pose==='place'?'package on shelf':'doorstep package'}[g.context.taskId]||'task object');
+ const label=(g.context.pose==='place'?'Finish: ':'Start: ')+({bin:g.context.pose==='place'?'bin upright':'fallen bin',plant:g.context.pose==='place'?'pot on shelf':'pot on table',parcel:g.context.pose==='place'?'package on shelf':'doorstep package'}[g.context.taskId]||'task object');
  out+=`<rect x="301" y="13" width="285" height="30" rx="7" fill="${fill}"/>`+text(443,34,label,`font-size="16" font-weight="650" fill="${color}"`);
  return out+'</g>';
 }
@@ -112,47 +112,39 @@ function diagramContents(design,options={}){
  if(g.view==='side'){const floor=g.project([0,0,0])[1];out+=`<path d="M25 ${floor}H575" stroke="#cedbd6" stroke-width="2"/>`;}
  const [b1,b2]=g.base,x=Math.min(b1[0],b2[0]),y=Math.min(b1[1],b2[1]),w=Math.abs(b1[0]-b2[0]),h=Math.abs(b1[1]-b2[1]);
  out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#d5e1e7" stroke="#526f7c" stroke-width="2"/>`;
- if(g.view==='side'&&design.base.mobile){out+=`<circle cx="${x+w*.2}" cy="${y+h}" r="8" fill="#344f5a"/><circle cx="${x+w*.8}" cy="${y+h}" r="8" fill="#344f5a"/>`;}
+ if(g.view==='side'){out+=`<circle cx="${x+w*.2}" cy="${y+h}" r="8" fill="#344f5a"/><circle cx="${x+w*.8}" cy="${y+h}" r="8" fill="#344f5a"/>`;}
  out+=text(x+w/2,Math.min(H-15,y+h+33),'Standard base','font-size="17"');
  for(let i=0;i<design.joints.length;i++){
   const line=[g.points[i],g.points[i+1]],active=i===selected;
   out+=`<g role="button" tabindex="0" data-arm-select="${i}" aria-label="Select link ${i+1}, ${round(design.joints[i].length)} centimetres"><path d="${path(line)}" stroke="transparent" stroke-width="28" fill="none"/><path d="${path(line)}" stroke="${active?'#147d74':'#90aaa9'}" stroke-width="${active?12:8}" stroke-linecap="round" fill="none"/></g>`;
-  // Keep dimensions in a fixed legend: short wrist links otherwise overlap
-  // both their neighbours' dimensions and joint numbers when folded.
+  if(design.joints.length<=7||active){const mid=scale(add(...line),.5),d=sub(line[1],line[0]),n=Math.hypot(...d)||1;out+=text(clamp(mid[0]-d[1]/n*28,45,W-45),clamp(mid[1]+d[0]/n*28+6,50,H-45),`${round(design.joints[i].length)} cm`,`font-weight="${active?700:500}" paint-order="stroke" stroke="#f9fcfb" stroke-width="5" stroke-linejoin="round"`);}
  }
  for(const line of g.toolLines)out+=`<path data-arm-gripper d="${path(line)}" stroke="#a57429" stroke-width="2" stroke-linejoin="round" fill="#f4dba8"/>`;
- const labelPoints=[];
- for(let i=0;i<design.joints.length;i++){
-  const p=g.points[i],active=i===selected;
-  const candidates=[[0,0],[0,-32],[0,32],[30,-20],[-30,20],[45,0],[-45,0]].map(d=>[clamp(p[0]+d[0],18,W-18),clamp(p[1]+d[1],54,H-45)]);
-  const q=candidates.find(c=>labelPoints.every(v=>distance(c,v)>31))||candidates.at(-1);labelPoints.push(q);
-  if(distance(p,q)>1)out+=`<path d="${path([p,q])}" stroke="#147d74" stroke-width="1.3"/><circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#147d74"/>`;
-  out+=`<g role="button" tabindex="0" data-arm-select="${i}" aria-label="Select joint ${i+1}"><circle cx="${q[0]}" cy="${q[1]}" r="13" fill="${active?'#147d74':'#fff'}" stroke="#147d74" stroke-width="2"/>${text(q[0],q[1]+5,`${i+1}`,`fill="${active?'#fff':'#147d74'}" font-size="17" font-weight="700"`)}</g>`;
- }
+ for(let i=0;i<design.joints.length;i++){const p=g.points[i],active=i===selected;out+=`<g role="button" tabindex="0" data-arm-select="${i}" aria-label="Select joint ${i+1}"><circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${active?'#147d74':'#fff'}" stroke="#147d74" stroke-width="2"/>${text(p[0],p[1]+6,`${i+1}`,`fill="${active?'#fff':'#147d74'}" font-weight="700"`)}</g>`;}
  if(design.joints.length){const start=g.points[selected],end=g.points[selected+1],d=sub(end,start),n=Math.hypot(...d)||1,perp=[-d[1]/n,d[0]/n],mid=scale(add(start,end),.5);
   if(cap.angle){const raw=add(end,scale(perp,-29)),h=[clamp(raw[0],20,W-20),clamp(raw[1],48,H-40)];out+=`<path d="${path([end,h])}" stroke="#e2a142" stroke-dasharray="3 3"/><g role="slider" tabindex="0" aria-label="Turn joint ${selected+1}; drag the round handle or use arrow keys" aria-valuemin="${design.joints[selected].min??-180}" aria-valuemax="${design.joints[selected].max??180}" aria-valuenow="${round(design.joints[selected].angle)}" data-arm-handle="angle" data-arm-index="${selected}"><circle cx="${h[0]}" cy="${h[1]}" r="13" fill="#fff4d7" stroke="#af7725" stroke-width="2"/><path d="M${h[0]-6} ${h[1]}a6 6 0 1 1 6 6" stroke="#946018" stroke-width="2" fill="none"/></g>`;}
-  if(cap.length){const raw=add(mid,scale(perp,58)),h=[clamp(raw[0],20,W-20),clamp(raw[1],48,H-40)];out+=`<g role="slider" tabindex="0" aria-label="Link ${selected+1} length; drag the diamond or use arrow keys" aria-valuemin="${design.joints[selected].minLength??10}" aria-valuemax="${design.joints[selected].maxLength??220}" aria-valuenow="${round(design.joints[selected].length)}" data-arm-handle="length" data-arm-index="${selected}"><path d="M${h[0]} ${h[1]-12}L${h[0]+12} ${h[1]}L${h[0]} ${h[1]+12}L${h[0]-12} ${h[1]}Z" fill="#fff" stroke="#147d74" stroke-width="2"/></g>`;}
+  if(cap.length){const raw=add(mid,scale(perp,58)),h=[clamp(raw[0],20,W-20),clamp(raw[1],48,H-40)];out+=`<g role="slider" tabindex="0" aria-label="Link ${selected+1} length; drag the diamond or use arrow keys" aria-valuemin="10" aria-valuemax="220" aria-valuenow="${round(design.joints[selected].length)}" data-arm-handle="length" data-arm-index="${selected}"><path d="M${h[0]} ${h[1]-12}L${h[0]+12} ${h[1]}L${h[0]} ${h[1]+12}L${h[0]-12} ${h[1]}Z" fill="#fff" stroke="#147d74" stroke-width="2"/></g>`;}
  }
  if(!design.joints.length){out+=`<circle data-arm-mount cx="${g.root[0]}" cy="${g.root[1]}" r="7" fill="#fff" stroke="#147d74" stroke-width="2"/>`;out+=text(clamp(g.root[0],105,W-105),Math.max(54,g.root[1]-24),'Add your first link here','font-size="17"');}
  const ruler=20*g.frame.scale;out+=`<path d="M28 302v6m0-3h${ruler}m0-3v6" stroke="#526f7c" stroke-width="2"/>`+text(28+ruler/2,294,'20 cm','font-size="14"');
  return {contents:out,geometry:g,hint:cap.hint};
 }
 export function armDiagramMarkup(design,options={}){
- const d=diagramContents(design,options);return `<div class="arm-diagram" style="min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:8px"><svg class="arm-schematic" viewBox="0 0 ${W} ${H}" role="group" aria-label="Editable robot arm diagram" style="width:100%;height:100%;min-height:0;touch-action:none;overflow:visible;user-select:none">${d.contents}</svg><div class="arm-dimension-legend" aria-label="Link lengths" style="display:flex;gap:6px;flex-wrap:wrap">${design.joints.map((j,i)=>`<span data-link-dimension="${i}" style="padding:6px 8px;border-radius:6px;background:${i===options.selected?'#d9eee5':'#eef3f2'};font-size:13px;white-space:nowrap"><b>${i+1}</b> · ${round(j.length)} cm</span>`).join('')}</div><p class="arm-diagram-hint" role="status">${escape(d.hint)}</p></div>`;
+ const d=diagramContents(design,options);return `<div class="arm-diagram" style="min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px"><svg class="arm-schematic" viewBox="0 0 ${W} ${H}" role="group" aria-label="Editable robot arm diagram" style="width:100%;height:100%;min-height:0;touch-action:none;overflow:visible;user-select:none">${d.contents}</svg><p class="arm-diagram-hint" role="status">${escape(d.hint)}</p></div>`;
 }
 /** Events stay on the SVG root, so live redraws retain pointer capture. */
 export function bindArmDiagram(container,options){
  let design=copy(options.design),view=options.view==='top'?'top':'side',selected=options.selected??0,context=options.context||null,drag=null,disposed=false;
  const svg=container.querySelector('.arm-schematic'),hint=container.querySelector('.arm-diagram-hint');if(!svg)throw Error('The arm diagram SVG is missing.');
  const tell=message=>{if(hint)hint.textContent=message;options.onHint?.(message);};
- const redraw=()=>{const d=diagramContents(design,{view,selected,context,frame:drag?.frame});svg.innerHTML=d.contents;container.querySelectorAll?.('[data-link-dimension]').forEach(el=>{const i=+el.dataset.linkDimension;if(design.joints[i])el.innerHTML=`<b>${i+1}</b> · ${round(design.joints[i].length)} cm`;});if(hint&&!drag)hint.textContent=d.hint;};
+ const redraw=()=>{const d=diagramContents(design,{view,selected,context,frame:drag?.frame});svg.innerHTML=d.contents;if(hint&&!drag)hint.textContent=d.hint;};
  const svgPoint=event=>{const matrix=svg.getScreenCTM();if(!matrix)return null;const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());return [p.x,p.y];};
  const select=event=>{const control=event.target.closest?.('[data-arm-select]');if(!control||!svg.contains(control))return false;selected=+control.dataset.armSelect;redraw();options.onSelect?.(selected);return true;};
  const down=event=>{if(event.button!==0)return;const handle=event.target.closest?.('[data-arm-handle]');if(!handle){select(event);return;}const p=svgPoint(event);if(!p)return;event.preventDefault();const index=+handle.dataset.armIndex,key=handle.dataset.armHandle,g=armDiagramGeometry(design,{view,context});drag={pointerId:event.pointerId,index,key,initial:copy(design),frame:g.frame,start:p,end:g.points[index+1],last:design.joints[index][key]};svg.setPointerCapture(event.pointerId);};
  const move=event=>{if(!drag||event.pointerId!==drag.pointerId)return;const p=svgPoint(event);if(!p)return;event.preventDefault();const target=add(drag.end,sub(p,drag.start)),value=solveDiagramDrag(drag.initial,drag.index,drag.key,target,{view,frame:drag.frame});if(value===null||value===drag.last)return;drag.last=value;design.joints[drag.index][drag.key]=value;redraw();tell(`${drag.key==='length'?'Link':'Joint'} ${drag.index+1}: ${value}${drag.key==='length'?' cm':'°'}`);options.onPreview?.(drag.index,drag.key,value);};
  const finish=(event,cancel=false)=>{if(!drag||(event?.pointerId!==undefined&&event.pointerId!==drag.pointerId))return;const d=drag;drag=null;if(svg.hasPointerCapture?.(d.pointerId))svg.releasePointerCapture(d.pointerId);if(cancel){design=d.initial;redraw();options.onPreview?.(d.index,d.key,d.initial.joints[d.index][d.key]);tell('Change cancelled.');return;}redraw();if(d.last!==d.initial.joints[d.index][d.key])options.onCommit?.(d.index,d.key,d.last);};
  const up=event=>finish(event),cancel=event=>finish(event,true),lost=event=>{if(drag)finish(event,true);};
- const key=event=>{const control=event.target.closest?.('[data-arm-select]'),handle=event.target.closest?.('[data-arm-handle]');if(control&&['Enter',' '].includes(event.key)){event.preventDefault();select(event);return;}if(!handle||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();const index=+handle.dataset.armIndex,key=handle.dataset.armHandle,j=design.joints[index],direction=['ArrowLeft','ArrowDown'].includes(event.key)?-1:1;const value=round(clamp(j[key]+direction*5,key==='length'?(j.minLength??10):j.min??-180,key==='length'?(j.maxLength??220):j.max??180));if(value!==j[key]){j[key]=value;redraw();options.onCommit?.(index,key,value);svg.querySelector(`[data-arm-handle="${key}"]`)?.focus();}};
+ const key=event=>{const control=event.target.closest?.('[data-arm-select]'),handle=event.target.closest?.('[data-arm-handle]');if(control&&['Enter',' '].includes(event.key)){event.preventDefault();select(event);return;}if(!handle||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();const index=+handle.dataset.armIndex,key=handle.dataset.armHandle,j=design.joints[index],direction=['ArrowLeft','ArrowDown'].includes(event.key)?-1:1;const value=round(clamp(j[key]+direction*5,key==='length'?10:j.min??-180,key==='length'?220:j.max??180));if(value!==j[key]){j[key]=value;redraw();options.onCommit?.(index,key,value);svg.querySelector(`[data-arm-handle="${key}"]`)?.focus();}};
  svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',cancel);svg.addEventListener('lostpointercapture',lost);svg.addEventListener('keydown',key);
  return {update(next,nextOptions={}){if(disposed)return;design=copy(next);view=nextOptions.view===undefined?view:nextOptions.view==='top'?'top':'side';selected=nextOptions.selected??selected;if('context' in nextOptions)context=nextOptions.context;redraw();},dispose(){if(disposed)return;finish(null,true);disposed=true;svg.removeEventListener('pointerdown',down);svg.removeEventListener('pointermove',move);svg.removeEventListener('pointerup',up);svg.removeEventListener('pointercancel',cancel);svg.removeEventListener('lostpointercapture',lost);svg.removeEventListener('keydown',key);}};
 }

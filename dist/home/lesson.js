@@ -2,8 +2,8 @@
 export const DISCOVERABLE=['bin','plant','parcel'];
 export function selectedTaskIndices(project){
  const found=project.discovery?.found;
- if(!found)return [0,1,3]; // The permanently open door is scenery, not a robot task.
- return [found.includes('bin')?0:null,found.includes('plant')?1:null,...(found.includes('parcel')?[3]:[])].filter(i=>i!==null);
+ if(!found)return [0,1,2,3]; // Saved projects from before the observation activity.
+ return [found.includes('bin')?0:null,found.includes('plant')?1:null,...(found.includes('parcel')?[2,3]:[])].filter(i=>i!==null);
 }
 export function normalizeDiscovery(raw){
  if(raw==null)return {found:[...DISCOVERABLE],notes:{},reviewed:true};

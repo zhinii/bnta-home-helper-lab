@@ -15,7 +15,7 @@ const idle=run(false);assert.equal(idle.success,false);assert(Math.abs(idle.door
 const pushed=run(true);assert(pushed.success,'A genuine tool push must open and release the hinge');assert.equal(pushed.collisions,0);
 const design={base:{mobile:true,profile:'standard',driveType:'omni'},joints:[{axis:'y',length:20,min:-180,max:180}]};
 const from={base:{...design.base,x:100,y:0,z:340,yaw:0},angles:[0]},to={base:{...from.base,z:470},angles:[0]};
-assert.equal(validateHomeMotion(design,from,to,{colliders:taskColliders('parcel')}).valid,true,'Fixed-open door permits a recorded route without a door result');
+assert.equal(validateHomeMotion(design,from,to,{colliders:taskColliders('parcel')}).valid,false,'Closed door blocks a recorded route');
 const opened={door:{pose:pushed.pose}};
 assert.equal(validateHomeMotion(design,from,to,{colliders:taskColliders('parcel',opened)}).valid,true,'Open door preserves passage');
-console.log('PASS: standalone hinge physics and fixed-open lesson passage without a door result.');
+console.log('PASS: real hinge contact, no-contact negative, closed-door obstruction and open-door passage.');

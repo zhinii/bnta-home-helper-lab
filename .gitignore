@@ -3,6 +3,7 @@ node_modules/
 *.tgz
 
 # Local credentials and editor state
+.openai/
 .env
 .env.*
 !.env.example

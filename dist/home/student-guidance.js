@@ -2,7 +2,7 @@
 export const JOB_SUMMARIES={
  bin:'Stand the knocked-over bin upright, then move the tool clear.',
  plant:'Move the flower pot from the low table to the sunny window shelf.',
- parcel:'Bring the package through the open doorway to the indoor parcel shelf. The front door stays open.'
+ parcel:'Push the front door open, then bring the package to the indoor parcel shelf.'
 };
 export function recordingGuidance({count,dirty,editing=false,inserting=false,index=0}){
  if(editing)return inserting?`New position after ${index} · move, then Insert.`:`Change position ${index+1}, then press Update.`;

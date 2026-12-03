@@ -57,6 +57,6 @@ export function taskDrawing(id,view='side'){
 }
 export function drawingMarkup(index=0,view='side'){
  const id=DRAWING_TASKS[index],f=drawingFacts(id);
- const title={bin:'Stand the bin upright.',plant:'Move the pot; keep it upright.',parcel:'Bring the package inside. The front door stays open.'}[id];
+ const title={bin:'Stand the bin upright.',plant:'Move the pot; keep it upright.',parcel:'Push the door open, then bring the package inside.'}[id];
  return `<div class="drawing-controls"><div role="group" aria-label="Task drawing">${DRAWING_TASKS.map((v,i)=>`<button data-drawing-task="${i}" aria-pressed="${i===index}">${['Bin','Pot','Package'][i]}</button>`).join('')}</div><div role="group" aria-label="Drawing view"><button data-drawing-view="top" aria-pressed="${view==='top'}">Top view</button><button data-drawing-view="side" aria-pressed="${view==='side'}">Side view</button></div></div><div class="task-drawing">${taskDrawing(id,view)}</div><p class="drawing-caption"><b>${title}</b><span>${view==='top'?'Plan = looking down.':'Elevation = looking from the side.'} Dimensions in cm. Start and goal are shown separately.</span></p>`;
 }

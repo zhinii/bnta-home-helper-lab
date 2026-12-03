@@ -1,29 +1,26 @@
 import assert from 'node:assert/strict';
 import {Group} from './dist/vendor/three.module.js';
 import {createExplorationDoor,explorationDoorPose} from './dist/home/exploration-door.js';
-import {HOME_COLLIDERS,HOME_TASKS,frontDoorPose} from './dist/home/world-data.js';
-import {walkStep} from './dist/home/walk-camera.js';
+import {HOME_COLLIDERS,HOME_TASKS} from './dist/home/world-data.js';
+import {walkStep,canWalkAt} from './dist/home/walk-camera.js';
 import {syncTaskObjects} from './dist/home/renderer.js';
-import {taskColliders,taskObjectState,validateHomeMotion} from './dist/home/engine.js';
-import {createHome} from './dist/home/world.js';
-const object=new Group(),door=createExplorationDoor({object}),open=frontDoorPose();
-const assertOpen=()=>{assert.deepEqual(object.position.toArray(),open.position);assert.deepEqual(object.quaternion.toArray(),open.quaternion);};
-const stale={door:{pose:explorationDoorPose(0),objectPose:explorationDoorPose(0)}};
-assertOpen();
-for(const stage of ['intro','explore','base','arm','tool','program','test','complete']){
- object.position.set(100,101,400);object.quaternion.set(0,0,0,1);
- syncTaskObjects({door:object},HOME_TASKS,stale,{activeTask:3,complete:stage==='complete'});assertOpen();
- door.sync(stage);door.reset();assertOpen();assert(!door.toggle());door.step(10);assertOpen();
- assert.equal(door.angle,-95);assert.equal(door.enabled,false);assert.equal(door.moving,false);
-}
-const scene=createHome();assert.deepEqual(scene.objects.door.position.toArray(),open.position);assert.deepEqual(scene.objects.door.quaternion.toArray(),open.quaternion);scene.dispose();
-const obstacles=[...HOME_COLLIDERS,{name:'front door',center:open.position,quaternion:open.quaternion,size:[110,200,4]}];
-const inside={x:100,z:330},outside=walkStep(inside,0,190,obstacles);assert(outside.z>510);assert(walkStep(outside,0,-190,obstacles).z<335);
-const model={base:{mobile:true,profile:'standard',driveType:'omni'},joints:[{axis:'y',length:20,min:-180,max:180}]};
-const from={base:{...model.base,x:100,y:0,z:340,yaw:0},angles:[0]},to={base:{...from.base,z:470},angles:[0]};
-for(const results of [{},stale]){
- const colliders=taskColliders('parcel',results);assert(validateHomeMotion(model,from,to,{colliders}).valid,'Doorway stays clear without any door program or completion record');
- const leaf=colliders.find(c=>c.name==='front door');assert(leaf,'The open leaf remains a solid obstacle');assert.deepEqual(leaf.center,open.position);
- assert.deepEqual(taskObjectState(HOME_TASKS[2],results).pose,open);
-}
-console.log('PASS fixed-open scene, reset/reopen/stage changes, stale closed results, walking and robot replay clearance.');
+import {taskColliders} from './dist/home/engine.js';
+const object=new Group();let viewer={x:100,z:330},notice='';
+const door=createExplorationDoor({object,getViewer:()=>viewer,onBlocked:m=>notice=m});
+const obstacles=()=>[...HOME_COLLIDERS,{name:'door',center:object.position.toArray(),quaternion:object.quaternion.toArray(),size:[110,200,4]}];
+const settle=()=>{for(let i=0;i<80;i++)door.step(1/60);};
+const sync=stage=>{syncTaskObjects({door:object},HOME_TASKS,{}, {activeTask:0});door.sync(stage);};
+sync('intro');assert(walkStep(viewer,0,190,obstacles()).z<385,'Closed door blocks the real walking route');
+assert(door.toggle());door.step(.1);assert(door.angle<0&&door.angle>-95,'Opening is animated');settle();assert.equal(door.label,'Close front door');
+const outside=walkStep(viewer,0,190,obstacles());assert(outside.z>510,'Opened door permits walking to the porch');assert(walkStep(outside,0,-190,obstacles()).z<335,'Can walk back inside');
+sync('explore');assert.equal(door.angle,-95,'Browsing the next exploration stage keeps the door open');assert(walkStep(viewer,0,190,obstacles()).z>510);
+viewer={x:100,z:400};assert(!door.toggle(),'Closing cannot sweep through the viewer');assert(notice.includes('Step back'));assert(canWalkAt(viewer.x,viewer.z,obstacles()));
+viewer={x:100,z:330};assert(door.toggle());settle();assert.equal(door.angle,0);assert.equal(door.label,'Open front door');
+viewer={x:110,z:450};assert(!door.toggle(),'Opening from outside cannot sweep through the viewer');
+viewer={x:100,z:330};door.toggle();settle();
+sync('base');assert(!door.enabled);assert.deepEqual(object.position.toArray(),[100,101,400],'Robot design starts with the door closed');assert(!door.toggle());
+assert(taskColliders('parcel').some(c=>c.name.includes('door')),'Exploring does not complete the robot door task');
+// A completed robot task is displayed using its real result, not the explorer pose.
+const opened=explorationDoorPose(-85);syncTaskObjects({door:object},HOME_TASKS,{door:{objectPose:opened}},{activeTask:3});door.sync('program');assert.deepEqual(object.position.toArray(),opened.position);
+sync('intro');assert.equal(door.angle,0,'Re-entering discovery resets temporary access');door.toggle();door.step(.1);viewer={x:110,z:450};settle();assert(!door.moving,'Entering the swing path stops animation safely');assert(door.angle>-95);
+console.log('PASS exploration opening/closing, swept viewer clearance, walking both ways, stage persistence and isolation from robot task results.');
