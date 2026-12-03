@@ -2,6 +2,9 @@ import * as THREE from '../vendor/three.module.js';
 
 export const GRIPPER_TYPE='universal-gripper';
 export const GRIPPER={openGap:44,closedGap:6,fingerLength:38,fingerHeight:14,fingerWidth:4,centre:[0,34,0]};
+// Classroom grip assistance, in scene centimetres. It still requires the
+// object to overlap the jaws; distant or oversized objects cannot attach.
+export const GRIP_TOLERANCE={lateral:8,depth:5,reach:6,width:2};
 export const isGripper=design=>design?.tool===GRIPPER_TYPE;
 export const gripState=pose=>pose?.grip==='closed'?'closed':'open';
 export function gripperBoxes(gap=GRIPPER.openGap){return [
@@ -55,14 +58,17 @@ export function createGripperVisual(){
  const update=(state='open',gap)=>{const g=Number.isFinite(gap)?Math.max(GRIPPER.closedGap,Math.min(GRIPPER.openGap,gap)):state==='closed'?GRIPPER.closedGap:GRIPPER.openGap;jaws.forEach((jaw,i)=>jaw.position.x=(i?1:-1)*(g/2+2));};
  return {group,update,dispose:()=>{group.traverse(o=>o.geometry?.dispose());for(const material of [body,rail,pad,accent,steel])material.dispose();}};
 }
-/** A grip must enclose the actual object at the jaws; no snapping to a target. */
+/** Bounded assistance around the actual jaws; retain the object's current pose. */
 export function gripCandidate(handPose,objectPose,objectPoints){
  const handQ=new THREE.Quaternion(...handPose.quaternion),inverse=handQ.clone().invert(),objectQ=new THREE.Quaternion(...objectPose.quaternion);
  const offset=new THREE.Vector3(...objectPose.position).sub(new THREE.Vector3(...handPose.position)).applyQuaternion(inverse);
  const points=objectPoints.map(p=>new THREE.Vector3(...p).applyQuaternion(objectQ).applyQuaternion(inverse).add(offset));
  const min=[0,1,2].map(i=>Math.min(...points.map(p=>p.getComponent(i)))),max=[0,1,2].map(i=>Math.max(...points.map(p=>p.getComponent(i))));
  const width=max[0]-min[0],centre=(min[0]+max[0])/2;
- if(width>GRIPPER.openGap-1||width<8)return {valid:false,message:'Turn the gripper to fit around the object.'};
- if(Math.abs(centre)>2||min[1]<15||max[1]>58||offset.y<24||offset.y>43||min[2]>-3||max[2]<3)return {valid:false,message:'Centre the object between both jaws before closing. Open, adjust the arm, then close again.'};
- return {valid:true,gap:width+.15,position:offset.toArray(),quaternion:inverse.multiply(objectQ).toArray()};
+ if(width>GRIPPER.openGap+GRIP_TOLERANCE.width||width<8)return {valid:false,message:'Turn the gripper so the object fits between its jaws.'};
+ const reachOverlap=Math.min(max[1],52+GRIP_TOLERANCE.reach)-Math.max(min[1],14-GRIP_TOLERANCE.reach);
+ const depthOverlap=Math.min(max[2],7+GRIP_TOLERANCE.depth)-Math.max(min[2],-7-GRIP_TOLERANCE.depth);
+ if(Math.abs(centre)>GRIP_TOLERANCE.lateral||min[0]<-GRIPPER.openGap/2-GRIP_TOLERANCE.width||max[0]>GRIPPER.openGap/2+GRIP_TOLERANCE.width||offset.y<14||offset.y>58||reachOverlap<8||depthOverlap<4)return {valid:false,message:'No grip yet. Move the open jaws closer around the object, then close.'};
+ const assisted=Math.abs(centre)>2||min[1]<15||max[1]>58||offset.y<24||offset.y>43||min[2]>-3||max[2]<3;
+ return {valid:true,assisted,gap:Math.min(GRIPPER.openGap,width+2*Math.abs(centre)+.15),position:offset.toArray(),quaternion:inverse.multiply(objectQ).toArray()};
 }

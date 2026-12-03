@@ -1,0 +1,66 @@
+import {gripCandidate,gripState} from '../studio/gripper.js';
+import {createHomeSimulation,advanceHomeSimulation,homeMoveDuration,interpolateHomePose,validateHomePose,validateHomeMotion,taskColliders,failureMessage} from './engine.js';
+import {HOME_COLLIDERS,FLOOR_REGIONS} from './world-data.js';
+
+const copy=structuredClone,DT=1/120;
+const key=p=>JSON.stringify({base:p.base,angles:p.angles,grip:gripState(p),duration:p.duration??1});
+
+/** Incremental teaching uses the same bodies, motion timing and failure rules as replay.
+ * Invalid commands restore the last accepted physical state and are never recorded.
+ * Only the ordinary full test can mark a task complete. */
+export function createTeachingPreview({design,handMesh,task,startPose,completedObjects={},colliders=HOME_COLLIDERS,floorRegions=FLOOR_REGIONS}){
+ const model=copy(design),start=copy(startPose),options={colliders:taskColliders(task,completedObjects,colliders),floorRegions};
+ let simulation,pose,points=[],requested=[],fault=null,lastCollision=null,disposed=false;
+ const reset=()=>{
+  simulation?.dispose();pose=copy(start);points=[];fault=null;lastCollision=null;
+  simulation=createHomeSimulation({design:model,handMesh,task,startPose:start,completedObjects,colliders,onEvent:e=>{if(e.type==='collision')lastCollision=e;}});
+  const check=validateHomePose(model,start,options);if(!check.valid)fault={index:0,message:check.message};
+ };
+ const advance=point=>{
+  const target={base:{...model.base,...point.base},angles:point.angles,grip:gripState(point)};
+  const check=validateHomeMotion(model,pose,target,options);if(!check.valid)return check;
+  const from=copy(pose),duration=homeMoveDuration(from,target,point.duration??1);
+  let elapsed=0;
+  while(elapsed<duration-1e-8){
+   const dt=DT;elapsed+=dt;
+   const next=elapsed>=duration-1e-8?copy(target):interpolateHomePose(from,target,elapsed/duration);
+   const grip=advanceHomeSimulation(simulation,model,next,dt);if(!grip.valid)return grip;
+   const m=simulation.metrics;
+   if(m.collisions||m.drops||m.uprightViolation)return {valid:false,message:failureMessage(m,task,lastCollision)};
+   pose=next;
+  }
+  return {valid:true};
+ };
+ const restore=accepted=>{reset();for(const point of accepted){const r=advance(point);if(!r.valid){fault={index:points.length,message:r.message};break;}points.push(copy(point));}};
+ reset();
+ return {
+  sync(list){
+   if(disposed)throw Error('Teaching preview is closed.');
+   const keys=list.map(key);
+   if(keys.length===requested.length&&keys.every((v,i)=>v===requested[i]))return this.status;
+   const prefix=points.length<=list.length&&points.every((p,i)=>key(p)===keys[i]);
+   if(!prefix||fault)reset();
+   for(let i=points.length;!fault&&i<list.length;i++){
+    const accepted=points.slice(),r=advance(list[i]);
+    if(!r.valid){restore(accepted);fault={index:i,message:r.message};break;}
+    points.push(copy(list[i]));
+   }
+   requested=keys;return this.status;
+  },
+  attempt(point){
+   if(disposed)throw Error('Teaching preview is closed.');
+   if(fault)return {valid:false,message:`Fix saved point ${fault.index+1}: ${fault.message}`};
+   const accepted=points.slice(),result=advance(point);
+   if(!result.valid){restore(accepted);return result;}
+   points.push(copy(point));requested=points.map(key);return result;
+  },
+  get pose(){return copy(pose);},
+  get status(){
+   const m=simulation.metrics,canGrip=!m.grasped&&gripState(pose)==='open'&&gripCandidate(simulation.handPose,simulation.objectPose,simulation.objectPoints).valid;
+   const label=task.scenario.objectLabel||task.id;
+   return {objectPose:copy(simulation.objectPose),grasped:m.grasped,gripperGap:m.gripperGap,assisted:m.gripAssisted,ready:canGrip,fault:fault?{...fault}:null,
+    message:fault?`Saved point ${fault.index+1}: ${fault.message}`:m.grasped?`Holding ${label}${m.gripAssisted?' · grip assist':''}`:canGrip?`Ready to grip ${label} · press Close`:gripState(pose)==='closed'?'Gripper empty · open and move closer':m.engaged?`${label} released · test to check placement`:'Gripper open · move around the object'};
+  },
+  dispose(){if(!disposed){simulation.dispose();disposed=true;}}
+ };
+}

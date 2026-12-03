@@ -63,10 +63,14 @@ export function recordMovement(p,from,to){
   if(list.length>=2000)throw Error('Recording limit reached (2,000 movements). Delete positions before recording more.');
   const last=list.at(-1)||taskStart(p,id);
   if(!samePose(from,last))throw Error('Continue recording from the last saved position.');
-  const move=makeMove(to,moveLabel(from,to));
-  const turn=Math.abs(((to.base.yaw-from.base.yaw+180)%360+360)%360-180);
-  move.duration=Math.max(from.grip!==to.grip?0.45:0.08,Math.hypot(to.base.x-from.base.x,to.base.z-from.base.z)/80,turn/35,...to.angles.map((a,i)=>Math.abs(a-from.angles[i])/35));
+  const move=createRecordedMovement(from,to);
   list.push(move);invalidateTask(p,id);return move;
+}
+export function createRecordedMovement(from,to){
+ const move=makeMove(to,moveLabel(from,to));
+ const turn=Math.abs(((to.base.yaw-from.base.yaw+180)%360+360)%360-180);
+ move.duration=Math.max(from.grip!==to.grip?0.45:0.08,Math.hypot(to.base.x-from.base.x,to.base.z-from.base.z)/80,turn/35,...to.angles.map((a,i)=>Math.abs(a-from.angles[i])/35));
+ return move;
 }
 export function openDoorState(){
   const a=DOOR.openAngle*Math.PI/180;

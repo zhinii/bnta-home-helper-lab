@@ -553,6 +553,11 @@ body[data-stage=intro] #panel .intro-note{font-size:14px;line-height:1.4}
 .attempt-list{display:grid;gap:8px;max-height:45vh;overflow:auto;margin:16px 0}
 
 /* Programming: base arrows and every joint stay together. */
+.grip-feedback{padding:6px 8px;border-radius:7px;background:#eef2f3;color:#465e64;font-size:13px;line-height:1.3;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.grip-feedback[data-state=holding],.grip-feedback[data-state=ready]{background:#def2e8;color:#165b43}
+.grip-feedback[data-state=blocked]{background:#fff0ed;color:#913c2d}
+.grip-feedback button{min-height:28px;padding:3px 6px;flex:none}
+.grip-feedback button[hidden]{display:none}
 body[data-stage=program] #panel{gap:8px;overflow-y:auto;overscroll-behavior:contain}
 body[data-stage=program] #panel>div,body[data-stage=program] #panel>button{flex-shrink:0}
 body[data-stage=program] #panel h2{margin-bottom:0}
