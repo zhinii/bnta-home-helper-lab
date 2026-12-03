@@ -6,11 +6,11 @@ A browser-based Grade 7 robot design and programming tool. Live: https://zhinii.
 
 1. **Package:** begin with the supplied mobile base and zero links. Add joints and links, checking the scaled side/top diagrams and live 3D view. Try a three-axis arm.
 2. **Program the package:** forward/backward/left/right base arrows and every joint slider appear together, with separate turning and gripper controls. Every base, joint and gripper movement records automatically. Camera motion and reviewing saved points do not record. Review, edit, reorder, add waits or undo movements, then test the recording.
-3. **Pot:** after a successful package task, adapt a copy of that arm. Change its reach or joints as needed, then record and test the pot program.
+3. **Pot:** after testing the package, whether it passes or not, adapt a copy of that arm. Change its reach or joints as needed, then record and test the pot program.
 4. **Bin:** adapt the pot arm to turn the bin upright. Record and test the bin program.
-5. **Play all:** replay package → pot → bin. Each segment loads its own saved arm and starting pose; completed objects remain in place. The playback re-tests contact, release and support.
+5. **Play all:** replay package → pot → bin. Each segment loads its own saved arm and starting pose; objects retain their actual final positions. An unsuccessful attempt keeps its feedback and playback advances to the next task. The playback re-tests contact, release and support.
 
-The front door stays open throughout the three-task lesson. Objects move during programming and tested playback. Closing near an object gives bounded grip assistance and shows a holding confirmation. Opening a loaded gripper includes a two-second gravity/landing pause in both programming and playback. Objects may fall onto a shelf or the floor; completion still requires the destination and full release. Programming and execution use the same fixed-step physics: blocked arm, base or carried-object moves are rejected before automatic recording, and another joint or base movement can be tried immediately. A 2 mm contact margin permits light touches and withdrawal; deeper intersections still stop a move. Adjusting a blocked saved point repairs it directly without requiring Undo. Students can return to an earlier task to improve it. Changing an arm archives that task's previous recording with its old geometry; **Previous attempts** restores it. Later designs and recordings remain available, but later success results need a new test after an earlier task changes.
+The front door stays open throughout the three-task lesson. Objects move during programming and tested playback. Closing near an object gives bounded grip assistance and shows a holding confirmation. Opening a loaded gripper includes a two-second gravity/landing pause in both programming and playback. Objects may fall onto a shelf or the floor; a passing result still requires the destination and full release. Both passed and unsuccessful finished tests save the arm, recording and outcome, and unlock the next task. **Save attempt & continue** also lets a student move on directly from programming without another test; it preserves the work without claiming it passed. Programming and execution use the same fixed-step physics: blocked arm, base or carried-object moves are rejected before automatic recording, and another joint or base movement can be tried immediately. A 2 mm contact margin permits light touches and withdrawal; deeper intersections still stop a move. Adjusting a blocked saved point repairs it directly without requiring Undo. Students can return to an earlier task to improve it. Changing an arm archives that task's previous recording with its old geometry; **Previous attempts** restores it. Later designs and recordings remain available, but later success results need a new test after an earlier task changes.
 
 Programming and playback start with a slightly oblique third-person view. Drag in any direction to orbit around the robot, scroll/pinch to zoom, or use Reset camera to return to the oblique view. The camera follows base movement and turns while preserving the chosen relative angle and zoom. Walls, doors and roof sections become transparent when they obstruct the robot or contain the camera, then return to normal when clear. This changes visibility only; physical collisions remain active. The design workspace and initial house exploration retain their own camera controls. The TCP guide casts vertically from the jaw centre to the physical floor or shelf, with a landing marker and clearance readout. Camera controls do not add recorded moves.
 
@@ -30,12 +30,13 @@ Open http://localhost:8000/. Install development dependencies with `npm ci` befo
 
 ## Verification
 
-The progression checks cover independent 3/3/4-joint snapshots, automatic movement recording, previous-attempt recovery, JSON reopening, locked task order and cumulative object state. The physical replay uses ordinary recorded joint/base positions, with no scripted object placement or success overrides.
+The progression checks cover independent 3/3/4-joint snapshots, automatic movement recording, previous-attempt recovery, JSON reopening, attempt-based task order and cumulative object state. The physical replay uses ordinary recorded joint/base positions, with no scripted object placement or success overrides.
 
 ```sh
 node qa/chase-camera-tests.mjs
 node qa/gravity-camera-tests.mjs
 node qa/teaching-preview-tests.mjs
+node qa/attempt-progression-tests.mjs
 node qa/task-sequence-tests.mjs
 node qa/task-sequence-physics.mjs
 node home-briefing-tests.mjs

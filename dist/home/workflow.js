@@ -22,7 +22,8 @@ export function reachableTasks(project) {
   const available=[];
   for(const index of selectedTaskIndices(project)) {
     available.push(index);
-    if(!project.results[HOME_TASKS[index].id]?.success)break;
+    const result=project.results[HOME_TASKS[index].id];
+    if(!result?.success&&!result?.attempted)break;
   }
   return available;
 }
@@ -33,7 +34,7 @@ export function finishTaskTest(project,status,record) {
   if(!['success','failed'].includes(status))return false;
   const order=selectedTaskIndices(project);
   for(const i of order.slice(Math.max(0,order.indexOf(project.activeTask))))delete project.results[HOME_TASKS[i].id];
-  if(status==='success')project.results[HOME_TASKS[project.activeTask].id]=record;
+  if(record)project.results[HOME_TASKS[project.activeTask].id]={...record,attempted:true,success:status==='success'};
   return true;
 }
 
