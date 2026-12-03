@@ -6,6 +6,8 @@ import {HOME_TASKS, FLOOR_REGIONS, HOME_COLLIDERS} from './world-data.js';
 import {createWaterState, advanceWaterState} from './water.js';
 
 export const initHomePhysics = initPhysics;
+// Opening a loaded gripper includes time for gravity and landing in both teach and replay.
+export const RELEASE_SETTLE_SECONDS=2;
 const DT = 1 / 120;
 const clone = value => JSON.parse(JSON.stringify(value));
 const finite = value => typeof value === 'number' && Number.isFinite(value);
@@ -235,13 +237,13 @@ export function taskColliders(task,completedObjects={},colliders=HOME_COLLIDERS)
 export function failureMessage(metrics, task, event) {
   if (metrics.collisions) return event?.message || 'The robot touched an obstacle. Change the highlighted move.';
   if (metrics.uprightViolation) return 'The object tipped too far. Keep it upright while carrying it.';
-  if (metrics.drops) return 'The object fell. Support it until it rests on the destination.';
+  if (metrics.drops) return 'The object fell out of the workspace. Reposition it over a surface before releasing.';
   if (task.scenario?.objective === 'door') return metrics.message || 'Push the door open, then move your tool clear.';
   if (!metrics.engaged) return 'The tool did not touch the object. Move closer and adjust its approach.';
   if (task.scenario?.objective === 'water') return metrics.message || 'Fill the can, water the planter, then return the can to its stand.';
   if (task.scenario?.objective === 'upright' || task.id === 'basket') return 'The bin is not standing freely yet. Turn it upright, then move the tool away.';
   if (metrics.touchingHand || metrics.touchingRobot) return 'Move the tool away after placing the object.';
-  if (!metrics.destinationSupported) return 'The object is not resting on its destination. Change the carry and lowering moves.';
+  if (!metrics.destinationSupported) return 'The object did not land on its destination. Move it above the marked surface and release again.';
   return 'Let the object settle upright before finishing.';
 }
 
@@ -252,7 +254,7 @@ export function homeMoveDuration(from,to,duration=1){
 }
 export function createHomeSimulation({design,handMesh,task,startPose,completedObjects={},colliders=HOME_COLLIDERS,onEvent=()=>{}}){
  const initialObject=taskObjectState(task,completedObjects);
- const scenario={...task.scenario,source:initialObject.pose.position,sourceQuaternion:initialObject.pose.quaternion,initialWater:initialObject.water,target:task.scenario.objective==='water'?task.scenario.target:task.target||task.scenario.target};
+ const scenario={...task.scenario,allowGravityRelease:true,source:initialObject.pose.position,sourceQuaternion:initialObject.pose.quaternion,initialWater:initialObject.water,target:task.scenario.objective==='water'?task.scenario.target:task.target||task.scenario.target};
  const Simulation=scenario.objective==='door'?DoorSimulation:scenario.objective==='water'?WaterSimulation:scenario.objective==='upright'||task.id==='basket'?BasketSimulation:TaskSimulation;
  const simulation=new Simulation({scenario,colliders:taskColliders(task,completedObjects,colliders),handMesh,onEvent});
  const fk=forwardKinematics(design,startPose.angles,startPose.base);
@@ -300,23 +302,24 @@ export function createHomeRun({design, handMesh, task, startPose, moves = [], co
     previous = next;
   }
   if(status==='running')simulation=createHomeSimulation({design:model,handMesh,task:taskData,startPose:start,completedObjects,colliders,onEvent:report});
-  const totalDuration = program.reduce((sum, move) => sum + move.duration, 0) + 2;
+  const totalDuration = program.reduce((sum, move) => sum + move.duration+(gripState(move.from)==='closed'&&gripState(move.to)==='open'?RELEASE_SETTLE_SECONDS:0), 0) + 2;
   const currentMetrics = () => simulation?.metrics || retainedMetrics;
   const result = () => {
     const metrics = currentMetrics();
-    return {...metrics, status, message: status==='running' && metrics.water ? metrics.message : message, moveIndex: Math.min(index, Math.max(0, moves.length - 1)), moveCount: moves.length, moveName: program[index]?.name || (index >= program.length ? 'Check placement' : `Move ${index + 1}`), elapsed, progress: Math.min(100, Math.round(elapsed / Math.max(.1, totalDuration) * 100)), objectProgress: metrics.progress, taskSuccess: status === 'success', settling: index >= program.length && status === 'running', events: [...events]};
+    return {...metrics, status, message:status==='running'&&releaseRemaining>0?'Released · letting gravity settle the object.':status==='running'&&metrics.water?metrics.message:message, moveIndex: Math.min(index, Math.max(0, moves.length - 1)), moveCount: moves.length, moveName: program[index]?.name || (index >= program.length ? 'Check placement' : `Move ${index + 1}`), elapsed, progress: Math.min(100, Math.round(elapsed / Math.max(.1, totalDuration) * 100)), objectProgress: metrics.progress, taskSuccess: status === 'success', settling:(index>=program.length||releaseRemaining>0)&&status==='running', events: [...events]};
   };
-  let pendingTime=0;
+  let pendingTime=0,releaseRemaining=0;
   const step = (dt = DT) => {
     if (status !== 'running' || !finite(dt) || dt <= 0 || !simulation) return result();
     pendingTime += Math.min(dt, .25);
     while (pendingTime >= DT-1e-9 && status === 'running') {
       const increment = DT; pendingTime = Math.max(0,pendingTime-DT); elapsed += increment;
-      eventIndex = Math.min(index, Math.max(0, moves.length - 1));
-      if (index < program.length) {
+      eventIndex = Math.min(releaseRemaining>0?Math.max(0,index-1):index, Math.max(0, moves.length - 1));
+      if(releaseRemaining>1e-8){releaseRemaining=Math.max(0,releaseRemaining-increment);}
+      else if (index < program.length) {
         const move = program[index]; segmentTime += increment;
         pose = interpolateHomePose(move.from, move.to, Math.min(1, segmentTime / move.duration));
-        if (segmentTime >= move.duration - 1e-8) { pose = clone(move.to); segmentTime = 0; index++; }
+        if (segmentTime >= move.duration - 1e-8) { pose = clone(move.to); segmentTime = 0; index++; if(simulation.metrics.grasped&&gripState(pose)==='open')releaseRemaining=RELEASE_SETTLE_SECONDS; }
       } else settle += increment;
       const grip=advanceHomeSimulation(simulation,model,pose,increment);if(!grip.valid){index=eventIndex;fail(`Point ${eventIndex+1}: ${grip.message}`);break;}
       const metrics = simulation.metrics;

@@ -1,5 +1,5 @@
 import {gripCandidate,gripState} from '../studio/gripper.js';
-import {createHomeSimulation,advanceHomeSimulation,homeMoveDuration,interpolateHomePose,validateHomePose,validateHomeMotion,taskColliders,failureMessage} from './engine.js';
+import {createHomeSimulation,advanceHomeSimulation,homeMoveDuration,interpolateHomePose,validateHomePose,validateHomeMotion,taskColliders,failureMessage,RELEASE_SETTLE_SECONDS} from './engine.js';
 import {HOME_COLLIDERS,FLOOR_REGIONS} from './world-data.js';
 
 const copy=structuredClone,DT=1/120;
@@ -19,7 +19,7 @@ export function createTeachingPreview({design,handMesh,task,startPose,completedO
  const advance=point=>{
   const target={base:{...model.base,...point.base},angles:point.angles,grip:gripState(point)};
   const check=validateHomeMotion(model,pose,target,options);if(!check.valid)return check;
-  const from=copy(pose),duration=homeMoveDuration(from,target,point.duration??1);
+  const from=copy(pose),duration=homeMoveDuration(from,target,point.duration??1),releasing=simulation.metrics.grasped&&gripState(target)==='open';
   let elapsed=0;
   while(elapsed<duration-1e-8){
    const dt=DT;elapsed+=dt;
@@ -29,7 +29,15 @@ export function createTeachingPreview({design,handMesh,task,startPose,completedO
    if(m.collisions||m.drops||m.uprightViolation)return {valid:false,message:failureMessage(m,task,lastCollision)};
    pose=next;
   }
-  return {valid:true};
+  const releaseFrames=[];
+  if(releasing){
+   releaseFrames.push(copy(simulation.objectPose));
+   for(let i=0;i<RELEASE_SETTLE_SECONDS/DT;i++){
+    advanceHomeSimulation(simulation,model,target,DT);releaseFrames.push(copy(simulation.objectPose));
+    const m=simulation.metrics;if(m.collisions||m.drops||m.uprightViolation)return {valid:false,message:failureMessage(m,task,lastCollision)};
+   }
+  }
+  return {valid:true,releaseFrames};
  };
  const restore=accepted=>{reset();for(const point of accepted){const r=advance(point);if(!r.valid){fault={index:points.length,message:r.message};break;}points.push(copy(point));}};
  reset();
@@ -59,7 +67,7 @@ export function createTeachingPreview({design,handMesh,task,startPose,completedO
    const m=simulation.metrics,canGrip=!m.grasped&&gripState(pose)==='open'&&gripCandidate(simulation.handPose,simulation.objectPose,simulation.objectPoints).valid;
    const label=task.scenario.objectLabel||task.id;
    return {objectPose:copy(simulation.objectPose),grasped:m.grasped,gripperGap:m.gripperGap,assisted:m.gripAssisted,ready:canGrip,fault:fault?{...fault}:null,
-    message:fault?`Saved point ${fault.index+1}: ${fault.message}`:m.grasped?`Holding ${label}${m.gripAssisted?' · grip assist':''}`:canGrip?`Ready to grip ${label} · press Close`:gripState(pose)==='closed'?'Gripper empty · open and move closer':m.engaged?`${label} released · test to check placement`:'Gripper open · move around the object'};
+    message:fault?`Saved point ${fault.index+1}: ${fault.message}`:m.grasped?`Holding ${label}${m.gripAssisted?' · grip assist':''}`:canGrip?`Ready to grip ${label} · press Close`:gripState(pose)==='closed'?'Gripper empty · open and move closer':m.engaged?(m.destinationSupported?`${label} landed on the destination · test to finish`:`${label} released · pick up again if it missed`):'Gripper open · move around the object'};
   },
   dispose(){if(!disposed){simulation.dispose();disposed=true;}}
  };

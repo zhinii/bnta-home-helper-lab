@@ -589,3 +589,15 @@ body[data-stage=program] #programControls{gap:9px}
 @media(min-width:761px){body[data-stage=program] main{grid-template-columns:370px minmax(0,1fr)}body[data-stage=program] #panel{height:auto;padding:14px 16px}}
 @media(min-width:761px) and (max-height:820px){body[data-stage=program] main{grid-template-columns:400px minmax(0,1fr)}body[data-stage=program] .joint-control-list{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-stage=program] .joint-control-label label{font-size:13px}body[data-stage=program] .recording-banner{display:flex;align-items:center;justify-content:space-between;gap:6px}}
 @media(max-width:760px){body[data-stage=program] #panel,body[data-stage=program] #panel:has(.gripper-controls){height:min(58dvh,500px);min-height:260px;padding:10px 12px;gap:7px}body[data-stage=program] .joint-control-list{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-stage=program] .base-control-row{grid-template-columns:132px minmax(0,1fr)}body[data-stage=program] .joint-control-label label{font-size:13px}body[data-stage=program] .joint-control input[type=range]{min-height:28px;height:28px}body[data-stage=program] #programControls{gap:8px}}
+
+body[data-camera=orbit] #sceneHint{top:12px;bottom:auto;left:12px;max-width:calc(100% - 630px)}
+body[data-camera=orbit] canvas{cursor:grab}body[data-camera=orbit] canvas:active{cursor:grabbing}
+body[data-camera=orbit] .view-toolbar{flex-wrap:wrap;justify-content:flex-end;max-width:610px}
+@media(max-width:1100px){body[data-camera=orbit] #sceneHint{top:58px;max-width:calc(100% - 24px);font-size:10px}body[data-camera=orbit] .view-toolbar{max-width:calc(100% - 24px);gap:3px}body[data-camera=orbit] .view-toolbar button{padding:5px 7px;font-size:11px}}
+
+#tcpReadout{position:absolute;bottom:12px;left:12px;max-width:calc(100% - 215px);padding:7px 10px;border-radius:8px;border:1px solid #a6d8e7;background:#f2fcffed;color:#14566c;font-size:12px;pointer-events:none;z-index:3}#tcpReadout[hidden]{display:none}
+@media(max-width:1300px){body[data-camera=orbit] #sceneHint{top:58px;max-width:calc(100% - 24px);font-size:10px}}
+
+body[data-camera=walk]:is([data-stage=program],[data-stage=test],[data-stage=complete]) #walkControls{display:flex}
+body[data-camera=walk] #tcpReadout{bottom:112px}
+@media(max-width:900px){body[data-camera=orbit] #sceneHint{top:94px}}
