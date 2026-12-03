@@ -2,7 +2,7 @@ import {gripState} from '../studio/gripper.js';
 import RAPIER from '../vendor/rapier.mjs';
 import {TaskSimulation, initPhysics} from '../studio/simulation.js';
 import {forwardKinematics, getBaseProfile} from '../studio/robot.js';
-import {HOME_TASKS, FLOOR_REGIONS, HOME_COLLIDERS, frontDoorPose} from './world-data.js';
+import {HOME_TASKS, FLOOR_REGIONS, HOME_COLLIDERS} from './world-data.js';
 import {createWaterState, advanceWaterState} from './water.js';
 
 export const initHomePhysics = initPhysics;
@@ -145,7 +145,6 @@ class BasketSimulation extends TaskSimulation {
 
 /** Resolve one physical object across sequential jobs (both plants share a can). */
 export function taskObjectState(task, completedObjects = {}) {
-  if(task.id==='door')return {pose:frontDoorPose(),completed:false};
   const key = task.objectKey || task.id;
   const related = HOME_TASKS.filter(t => (t.objectKey || t.id) === key);
   let stored = completedObjects[key];
@@ -224,10 +223,10 @@ export class DoorSimulation extends TaskSimulation {
 }
 
 /** Other task objects are real obstacles at their current saved positions. */
-export function taskColliders(task,completedObjects={},colliders=HOME_COLLIDERS,tasks=HOME_TASKS){
- const current=typeof task==='string'?tasks.find(t=>t.id===task):task;
+export function taskColliders(task,completedObjects={},colliders=HOME_COLLIDERS){
+ const current=typeof task==='string'?HOME_TASKS.find(t=>t.id===task):task;
  const all=[...colliders],seen=new Set([current?.objectKey||current?.id]);
- for(const other of tasks){const key=other.objectKey||other.id;if(seen.has(key))continue;seen.add(key);
+ for(const other of HOME_TASKS){const key=other.objectKey||other.id;if(seen.has(key))continue;seen.add(key);
   const state=taskObjectState(other,completedObjects),box=objectBox(other,state.pose);
   if(!state.completed)box.name=other.scenario.objectLabel;all.push(box);
  }return all;
@@ -249,8 +248,8 @@ function failureMessage(metrics, task, event) {
 /** Runs one student-authored program against a single dynamic task object.
  * Previous jobs stay placed and the robot starts exactly where its last program
  * ended. The caller only records a job as complete when result.status=success. */
-export function createHomeRun({design, handMesh, task, startPose, moves = [], colliders = HOME_COLLIDERS, floorRegions = FLOOR_REGIONS, completedObjects = {}, tasks = HOME_TASKS, onEvent = () => {}}) {
-  const taskData = typeof task === 'string' ? tasks.find(t => t.id === task) : task;
+export function createHomeRun({design, handMesh, task, startPose, moves = [], colliders = HOME_COLLIDERS, floorRegions = FLOOR_REGIONS, completedObjects = {}, onEvent = () => {}}) {
+  const taskData = typeof task === 'string' ? HOME_TASKS.find(t => t.id === task) : task;
   if (!taskData?.scenario) throw new Error('Choose a house task before running its program.');
   const model = clone(design), start = clone(startPose || {base: model.base, angles: model.joints.map(j => j.angle)});
   let pose = clone(start), status = 'running', message = 'Running your moves.', index = 0, eventIndex = 0, elapsed = 0, segmentTime = 0, settle = 0, lastCollision = null, simulation = null;
@@ -258,7 +257,7 @@ export function createHomeRun({design, handMesh, task, startPose, moves = [], co
   let retainedObjectPose = clone(initialObject.pose);
   let retainedMetrics = {engaged: false, transported: false, success: false, progress: 0, collisions: 0, drops: 0};
   const events = [];
-  const allColliders = taskColliders(taskData,completedObjects,colliders,tasks);
+  const allColliders = taskColliders(taskData,completedObjects,colliders);
   const report = event => { const e = {...event, moveIndex: eventIndex, moveNumber: eventIndex + 1}; events.push(e); if (e.type === 'collision') lastCollision = e; onEvent(e); };
   const fail = reason => { status = 'failed'; message = reason; };
   const options = {colliders: allColliders, floorRegions};

@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import {HOME_COLLIDERS,HOME_TASKS,FLOOR_REGIONS,frontDoorPose} from './world-data.js';
+import {HOME_COLLIDERS,HOME_TASKS,FLOOR_REGIONS} from './world-data.js';
 import {batchStaticScene} from '../studio/batch-scene.js';
 export function createHome(){
  const group=new THREE.Group();group.name='Family home';
@@ -60,6 +60,9 @@ export function createHome(){
  const guides=new THREE.Group();
  function outline(p,size,color,id){const start=guides.children.length;for(const sign of[-1,1]){cube([size[0],.3,1.3],[p[0],p[1],p[2]+sign*size[1]/2],color,guides);cube([1.3,.3,size[1]],[p[0]+sign*size[0]/2,p[1],p[2]],color,guides);}guides.children.slice(start).forEach(o=>o.userData.taskId=id);}
  for(const t of HOME_TASKS.filter(t=>t.id!=='door'))outline([t.target[0],t.scenario.targetSurfaceY+.5,t.target[2]],[t.scenario.targetSize[0],t.scenario.targetSize[2]],'#d7a44e',t.id);
+ // Door swing guide on the porch; it is a physical hinge, not a teleport.
+ const arc=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI/2;arc.push(new THREE.Vector3(45+110*Math.cos(a),.6,400+110*Math.sin(a)));}
+ const doorGuide=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc),new THREE.LineBasicMaterial({color:0xc09253}));doorGuide.userData.taskId='door';guides.add(doorGuide);
  const objects={};
  const bin=new THREE.Group();bin.name='Small empty bin';basket(bin,[30,40,28],2,'#268c7b');
  // A clear recycling mark distinguishes the empty bin from delivery cartons.
@@ -98,9 +101,9 @@ export function createHome(){
  for(let i=0;i<8;i++){const a=i*Math.PI/4;line([Math.cos(a)*3,1+Math.sin(a)*3,11.1],[Math.cos(a)*4.7,1+Math.sin(a)*4.7,11.1],.38,'#d49a30',plant);}
  objects.plant=plant;
  const parcel=new THREE.Group();basket(parcel,[32,24,30],1.2,'#d69a45',{handleWidth:25,handleHeight:6,handleCenterY:6});cube([32,1.2,30],[0,11.4,0],'#d69a45',parcel);cube([5,.4,30.3],[0,12.2,0],'#e2c795',parcel);cube([13,10,.4],[0,0,15.2],'#f3ecd9',parcel);objects.parcel=parcel;
- const door=new THREE.Group();door.name='Front door · always open';cube([110,200,4],[0,0,0],'#6b9299',door);
+ const door=new THREE.Group();door.name='Outward-opening front door';cube([110,200,4],[0,0,0],'#6b9299',door);
  for(const sign of[-1,1]){for(const y of[-52,42])cube([83,65,.7],[0,y,sign*2.4],'#82a4a9',door);cube([12,27,1],[42,-6,sign*3],'#e9c879',door);line([39,-6,sign*4],[48,-6,sign*4],1.5,'#827258',door);}objects.door=door;
- for(const t of HOME_TASKS){const o=objects[t.id],pose=t.id==='door'?frontDoorPose():{position:t.source,quaternion:t.scenario.sourceQuaternion||[0,0,0,1]};o.position.fromArray(pose.position);o.quaternion.fromArray(pose.quaternion);o.userData.taskId=t.id;}
+ for(const t of HOME_TASKS){const o=objects[t.id];o.position.fromArray(t.source);o.quaternion.fromArray(t.scenario.sourceQuaternion||[0,0,0,1]);o.userData.taskId=t.id;}
  // A consistent, depth-tested cue distinguishes the three pickup objects.
  const highlights=new Map();
  const discoveryCues=new THREE.Group();discoveryCues.name='Movable object cues';

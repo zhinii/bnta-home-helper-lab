@@ -17,7 +17,7 @@ export function updateRecordedPose(move,pose,name) {
 }
 
 // Earlier programs remain reviewable. The first unfinished task is the only
-// new task available. The fixed-open front door needs no program.
+// new task available, so a package cannot bypass its door prerequisite.
 export function reachableTasks(project) {
   const available=[];
   for(const index of selectedTaskIndices(project)) {
