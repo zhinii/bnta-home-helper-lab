@@ -25,16 +25,16 @@ for(const task of HOME_TASKS){
 }
 console.log('PASS one unchanged robot across all house tasks.');
 
-const project=normalizeProject({...createProject(),discovery:{found:['bin','plant','parcel'],notes:{},reviewed:true},name:'Verified house robot',toolChoice:{id:'carrier',revision:TOOL_REVISION},stage:'complete',activeTask:3,baseChosen:true,basePlaced:true,design:robot.design,programs,results});assert.equal(Object.keys(project.results).length,4,'All sequential results survive saving and reopening');if(process.env.OUTPUT)fs.writeFileSync(process.env.OUTPUT,JSON.stringify(project,null,2));
+const project=normalizeProject({...createProject(),version:1,discovery:{found:['bin','plant','parcel'],notes:{},reviewed:true},name:'Verified house robot',toolChoice:{id:'carrier',revision:TOOL_REVISION},stage:'complete',activeTask:3,baseChosen:true,basePlaced:true,design:robot.design,programs,results});assert.equal(Object.keys(project.results).length,0,'Old-order results require re-testing');assert.deepEqual(project.programs,programs);assert.equal(project.activeTask,3);if(process.env.OUTPUT)fs.writeFileSync(process.env.OUTPUT,JSON.stringify(project,null,2));
 
 // A legacy partial lesson is migrated to the full assigned task chain.
 // Each project starts at the same physically tested first pose for its subset.
 for(const [found,ids]of [[['bin'],['bin']],[['plant'],['plant']],[['parcel'],['door','parcel']]]){
  const d=structuredClone(robot.design),first=results[ids[0]].startPose;d.base=structuredClone(first.base);d.joints.forEach((j,i)=>j.angle=first.angles[i]);
  const subset=Object.fromEntries(ids.map(id=>[id,{...results[id],fingerprint:designFingerprint(d)}]));
- const saved=normalizeProject({...createProject(),stage:'complete',activeTask:HOME_TASKS.findIndex(t=>t.id===ids.at(-1)),baseChosen:true,basePlaced:true,design:d,programs,results:subset,discovery:{found,notes:Object.fromEntries(found.map(id=>[id,'My observed problem'])),reviewed:true}});
- assert.equal(saved.stage,'program');assert.deepEqual(Object.keys(saved.results),found[0]==='bin'?['bin']:[]);assert.deepEqual(saved.design,d);assert.deepEqual(saved.programs,programs);
+ const saved=normalizeProject({...createProject(),version:1,stage:'complete',activeTask:HOME_TASKS.findIndex(t=>t.id===ids.at(-1)),baseChosen:true,basePlaced:true,design:d,programs,results:subset,discovery:{found,notes:Object.fromEntries(found.map(id=>[id,'My observed problem'])),reviewed:true}});
+ assert.equal(saved.stage,'explore');assert.deepEqual(Object.keys(saved.results),[]);assert.deepEqual(saved.design,d);assert.deepEqual(saved.programs,programs);
  const pending=normalizeProject({...saved,stage:'test'});assert.equal(pending.stage,'program');
- if(found[0]==='parcel'){const broken=structuredClone(saved);delete broken.results.door;assert.equal(normalizeProject(broken).stage,'program');assert.deepEqual(normalizeProject(broken).results,{});}
+ if(found[0]==='parcel'){const broken=structuredClone(saved);delete broken.results.door;assert.equal(normalizeProject(broken).stage,'explore');assert.deepEqual(normalizeProject(broken).results,{});}
 }
-console.log('PASS migration of partial lessons preserves design and programs; all assigned tasks and the door prerequisite remain required.');
+console.log('PASS migration of partial lessons preserves design and programs; package-first re-testing is required.');

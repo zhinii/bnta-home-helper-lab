@@ -17,7 +17,7 @@ export function updateRecordedPose(move,pose,name) {
 }
 
 // Earlier programs remain reviewable. The first unfinished task is the only
-// new task available, so a package cannot bypass its door prerequisite.
+// new task available, so the student designs and programs one task at a time.
 export function reachableTasks(project) {
   const available=[];
   for(const index of selectedTaskIndices(project)) {
@@ -31,7 +31,8 @@ export function reachableTasks(project) {
 // Cancelling, pausing or exporting a running test cannot invalidate that evidence.
 export function finishTaskTest(project,status,record) {
   if(!['success','failed'].includes(status))return false;
-  for(let i=project.activeTask;i<HOME_TASKS.length;i++)delete project.results[HOME_TASKS[i].id];
+  const order=selectedTaskIndices(project);
+  for(const i of order.slice(Math.max(0,order.indexOf(project.activeTask))))delete project.results[HOME_TASKS[i].id];
   if(status==='success')project.results[HOME_TASKS[project.activeTask].id]=record;
   return true;
 }

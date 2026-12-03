@@ -21,8 +21,8 @@ for(let task=0;task<3;task++)for(const pose of ['pickup','place'])for(const view
  assert(markup.includes('data-arm-gripper'),'gripper appears on the attached arm');
 }
 assert.equal(JSON.stringify(arm),before,'rendering task references never edits the student robot');
-const source=taskReferenceGeometry(previewForTask(0,'pickup')).find(r=>r.kind==='object');
-const goal=taskReferenceGeometry(previewForTask(0,'place')).find(r=>r.kind==='object');
+const source=taskReferenceGeometry(previewForTask(2,'pickup')).find(r=>r.kind==='object');
+const goal=taskReferenceGeometry(previewForTask(2,'place')).find(r=>r.kind==='object');
 assert.equal(Math.round(Math.max(...source.vertices.map(p=>p[1]))),30,'fallen bin height reflects its rotation');
 assert.equal(Math.round(Math.max(...goal.vertices.map(p=>p[1]))),40,'upright bin is visibly upright');
 const context=previewForTask(1,'place'),g=armDiagramGeometry(arm,{context}),longer=structuredClone(arm);longer.base={...arm.base,x:0,y:0,z:0,yaw:0};longer.joints[0].length=120;

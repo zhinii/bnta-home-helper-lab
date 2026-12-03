@@ -28,7 +28,7 @@ assert.equal(JSON.stringify(completed.results),results,'Rewording an observation
 assert.equal(JSON.stringify(completed.programs),programs);assert.equal(completed.activeTask,active);
 const fresh=createProject();fresh.discovery={found:[],notes:{},reviewed:false}; // Legacy observation utility.
 assert.equal(saveDiscoveryIdea(fresh,'parcel','Bring it inside'),true);
-assert.equal(fresh.activeTask,2,'Delivery starts with opening the door');
+assert.equal(fresh.activeTask,3,'Package is the first task');
 assert.deepEqual(fresh.discovery.found,['parcel']);assert.equal(fresh.discovery.reviewed,false);
 assert.equal(saveDiscoveryIdea(fresh,'bin',''),true,'An object selection needs no written problem');
 assert.equal(saveDiscoveryIdea(fresh,'bin',''),false,'Repeated selection is idempotent');
@@ -46,9 +46,8 @@ assert.equal(JSON.stringify(point),original,'Repeated unchanged updates preserve
 assert.equal(updateRecordedPose(point,{...pose,angles:[72,0]},'Arm'),true);
 assert.equal(point.name,'Arm');assert.equal(point.duration,1.23456);
 const tasks=createProject();tasks.discovery.found=['parcel'];
-assert.deepEqual(reachableTasks(tasks),[2]);tasks.results.door={success:true};
-assert.deepEqual(reachableTasks(tasks),[2,3]);tasks.discovery.found=['bin','plant','parcel'];
-assert.deepEqual(reachableTasks(tasks),[0]);tasks.results.bin={success:true};
-assert.deepEqual(reachableTasks(tasks),[0,1]);tasks.results.plant={success:true};
-assert.deepEqual(reachableTasks(tasks),[0,1,2,3]);
-console.log('PASS unchanged edit preservation, wrapped headings, completed task access and door dependency.');
+assert.deepEqual(reachableTasks(tasks),[3]);tasks.results.parcel={success:true};
+assert.deepEqual(reachableTasks(tasks),[3,1]);tasks.results.plant={success:true};
+assert.deepEqual(reachableTasks(tasks),[3,1,0]);delete tasks.results.parcel;
+assert.deepEqual(reachableTasks(tasks),[3],'A revised earlier task must be tested before continuing');
+console.log('PASS unchanged edit preservation, wrapped headings and package/pot/bin task access.');

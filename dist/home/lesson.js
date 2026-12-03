@@ -1,6 +1,7 @@
 // Discovery records observations, not an automatically graded explanation.
 export const DISCOVERABLE=['bin','plant','parcel'];
 export function selectedTaskIndices(project){
+ if(project.version===2)return [3,1,0];
  const found=project.discovery?.found;
  if(!found)return [0,1,2,3]; // Saved projects from before the observation activity.
  return [found.includes('bin')?0:null,found.includes('plant')?1:null,...(found.includes('parcel')?[2,3]:[])].filter(i=>i!==null);

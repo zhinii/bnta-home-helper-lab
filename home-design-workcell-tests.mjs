@@ -22,7 +22,7 @@ for(const [id,object] of Object.entries(house.objects)){
 }
 for(const resource of originalResources)resource.addEventListener('dispose',()=>originalDisposals++);
 
-for(const [taskIndex,id,sourceY,goalY] of [[0,'bin',0,0],[1,'plant',50,85],[2,'parcel',1.5,70]]){
+for(const [taskIndex,id,sourceY,goalY] of [[2,'bin',0,0],[1,'plant',50,85],[0,'parcel',1.5,70]]){
  for(const [pose,floorY] of [['pickup',sourceY],['place',goalY]]){
   workcell.update(design,{taskIndex,pose});
   const reference=workcell.group.getObjectByName(`${id} ${pose==='place'?'destination':'pickup'} preview`);

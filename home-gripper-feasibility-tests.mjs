@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import {gripperExample} from './qa/gripper-programs.mjs';
 import {initHomePhysics,createHomeRun} from './dist/home/engine.js';
 import {HOME_TASKS} from './dist/home/world-data.js';import {gripperMesh} from './dist/studio/gripper.js';
@@ -13,6 +13,6 @@ for(const task of HOME_TASKS){
  results[task.id]={success:true,fingerprint:designFingerprint(robot.design),movesFingerprint:programFingerprint(programs[task.id]),startPose:current,endPose:run.pose,objectPose:run.objectPose,objectState:run.objectState};
  current=run.pose;completed[task.id]=run.objectState;run.dispose();
 }
-const project=normalizeProject({...createProject(),name:'Universal gripper reference',design:robot.design,baseChosen:true,basePlaced:true,stage:'complete',activeTask:3,programs,results});
-assert.equal(project.stage,'complete');assert.equal(Object.keys(project.results).length,4);fs.writeFileSync('qa/universal-gripper-reference.robot.json',JSON.stringify(project,null,2));
-console.log('PASS: one robot, universal gripper, complete house task sequence, physical release and save/reopen');
+const project=normalizeProject({...createProject(),version:1,name:'Universal gripper reference',design:robot.design,baseChosen:true,basePlaced:true,stage:'complete',activeTask:3,programs,results});
+assert.equal(project.stage,'explore');assert.equal(Object.keys(project.results).length,0);assert.deepEqual(project.programs,programs);assert.equal(project.activeTask,3);
+console.log('PASS: historical four-task program physics, physical release and safe migration preserving all old recordings for re-test in the new order');

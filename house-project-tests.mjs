@@ -23,5 +23,5 @@ const retest=normalizeProject(beforeRoundArm);
 assert.deepEqual(retest.design,beforeRoundArm.design,'Geometry revision preserves the student robot');
 assert.deepEqual(retest.programs,beforeRoundArm.programs,'Geometry revision preserves recorded movement points');
 assert.deepEqual(retest.results,{},'Updated collision geometry invalidates old success proofs');
-assert.match(retest.notice,/Run the tasks again/);
+assert.match(retest.notice,/Test the package, pot and bin/);
 console.log('PASS round-arm migration preserves design and programs and requests a physical retest.');

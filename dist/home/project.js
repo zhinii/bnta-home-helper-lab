@@ -101,7 +101,7 @@ function sceneFingerprint() {
   return fingerprint({armGeometry:'round-tapered-v1',tasks:HOME_TASKS.map(t => ({id:t.id, objectKey:t.objectKey || t.id, source:t.source, target:t.target, scenario:t.scenario})), colliders:HOME_COLLIDERS, floorRegions:FLOOR_REGIONS});
 }
 
-export function createProject() {
+function createLegacyProject() {
   return {type:PROJECT_TYPE, version:1, sceneFingerprint:sceneFingerprint(), name:'My home helper', stage:'intro', introIndex:0, activeTask:0, baseChosen:false, basePlaced:false,
     design:{tool:GRIPPER_TYPE,base:{...HOME_START, y:0, mobile:true, profile:'standard', driveType:'omni'}, joints:[], parts:[]},
     designPlan:normalizeDesignPlan(),planning:createPlan(),discovery:{found:['bin','plant','parcel'],notes:{},reviewed:true},toolChoice:null,programs:emptyPrograms(), results:{}, draft:null, notice:''};
@@ -160,15 +160,15 @@ function savedObjectState(record, task) {
 }
 
 /** Validate into a new value before the caller replaces any existing work. */
-export function normalizeProject(raw) {
+function normalizeLegacyProject(raw) {
   if (raw?.type === 'bnta-hutong-helper' || raw?.type === 'bnta-home-robot') {
-    const migrated=createProject();migrated.design=design(raw.design);migrated.design.base={...migrated.design.base,...HOME_START};migrated.baseChosen=!!raw.baseChosen;migrated.stage='intro';migrated.notice='Your robot design was imported. Choose a new starting point and record new points for this house.';return migrated;
+    const migrated=createLegacyProject();migrated.design=design(raw.design);migrated.design.base={...migrated.design.base,...HOME_START};migrated.baseChosen=!!raw.baseChosen;migrated.stage='intro';migrated.notice='Your robot design was imported. Choose a new starting point and record new points for this house.';return migrated;
   }
   if (!object(raw) || raw.type !== PROJECT_TYPE) fail('Choose a Home Helper robot project JSON file.');
   if (raw.version !== 1) fail('This project version is not supported by this Home Helper studio.');
   if (!STAGES.includes(raw.stage)) fail('The saved project has an unknown step.');
   if (typeof raw.baseChosen !== 'boolean' || typeof raw.basePlaced !== 'boolean') fail('The saved project is missing its base choice or starting position.');
-  const result = createProject();
+  const result = createLegacyProject();
   result.name = label(raw.name, result.name);
   result.planning = normalizePlan(raw.planning);
   result.designPlan = normalizeDesignPlan(raw.designPlan);
@@ -247,3 +247,79 @@ export function normalizeDraft(raw,project) {
   if(!Number.isInteger(selectedJoint))fail('Invalid joint');
   return {kind:'program',taskId:raw.taskId,designFingerprint:raw.designFingerprint,programFingerprint:raw.programFingerprint,pose:pose(raw.pose,project.design),origin:pose(raw.origin,project.design),editingId,insertAfterId,selectedJoint,mode:raw.mode==='drive'?'drive':'arm'};
 }
+
+
+/** Each task owns its geometry and recording; changing a later arm cannot rewrite an earlier one. */
+export function createProject() {
+  return {...createLegacyProject(), version:2, activeTask:3, taskDesigns:{}, taskStarts:{}, archives:{}, playbackVerified:false};
+}
+
+export function normalizeProject(raw) {
+  if (raw?.version !== 2) {
+    const old=normalizeLegacyProject(raw), migrated={...old,version:2,activeTask:3,stage:old.stage==='intro'?'intro':'explore',results:{},taskDesigns:{},taskStarts:{},archives:{},playbackVerified:false};
+    for(const id of TASK_IDS) if(old.programs[id]?.length) {
+      migrated.taskDesigns[id]=copy(old.design);
+      migrated.taskStarts[id]=copy(old.results[id]?.startPose||{base:old.design.base,angles:old.design.joints.map(j=>j.angle),grip:'open'});
+    }
+    migrated.designPlan={...normalizeDesignPlan(old.designPlan),task:0};
+    migrated.notice='Your earlier arm and recordings were kept. Test the package, pot and bin in the new order.';
+    return migrated;
+  }
+  if(!object(raw)||raw.type!==PROJECT_TYPE||!STAGES.includes(raw.stage))fail('Choose a valid Home Helper project.');
+  const result=createProject();
+  result.name=label(raw.name,result.name);result.design=design(raw.design);
+  result.baseChosen=raw.baseChosen===true;result.basePlaced=raw.basePlaced===true&&result.baseChosen;
+  result.discovery={found:['parcel','plant','bin'],notes:{},reviewed:true};
+  result.planning=normalizePlan(raw.planning);result.designPlan=normalizeDesignPlan(raw.designPlan);
+  result.introIndex=number(raw.introIndex??0,'Introduction step',0,2);
+  if(!Number.isInteger(result.introIndex))fail('Introduction step must be a whole number.');
+  const order=[3,1,0];
+  result.activeTask=order.includes(raw.activeTask)?raw.activeTask:3;
+  result.stage=raw.stage==='test'?'program':raw.stage;
+  if(!object(raw.programs))fail('This project is missing its task recordings.');
+  for(const id of TASK_IDS) {
+    const savedDesign=raw.taskDesigns?.[id];
+    if(savedDesign)result.taskDesigns[id]=design(savedDesign);
+    const arm=result.taskDesigns[id]||result.design;
+    result.programs[id]=moveList(raw.programs[id]||[],arm,id);
+    if(raw.taskStarts?.[id])result.taskStarts[id]=pose(raw.taskStarts[id],arm,`${id} starting position`);
+    const attempts=raw.archives?.[id]||[];
+    if(!Array.isArray(attempts)||attempts.length>50)fail('A task can keep at most 50 previous attempts.');
+    result.archives[id]=attempts.map(a=>{
+      const robot=design(a.design);
+      return {design:robot,startPose:pose(a.startPose,robot),moves:moveList(a.moves,robot,'Previous attempt')};
+    });
+  }
+  const activeId=TASK_IDS[result.activeTask];
+  // Current editor geometry is the authoritative draft for the active task.
+  if(result.taskDesigns[activeId]&&designFingerprint(result.design)!==designFingerprint(result.taskDesigns[activeId]))fail('The current arm and its saved task design disagree.');
+  result.taskDesigns[activeId]=copy(result.design);
+  if(result.programs[activeId].length)validateOrFail(result.design,result.programs[activeId]);
+  for(const index of order) {
+    const id=TASK_IDS[index],arm=result.taskDesigns[id],record=raw.results?.[id];
+    if(raw.sceneFingerprint!==result.sceneFingerprint||!arm||!record?.success||!result.programs[id].length)continue;
+    try {
+      if(record.fingerprint!==designFingerprint(arm)||record.movesFingerprint!==programFingerprint(result.programs[id]))continue;
+      const initial=pose(record.startPose,arm),end=pose(record.endPose,arm);
+      if(!samePose(initial,result.taskStarts[id]||{base:arm.base,angles:arm.joints.map(j=>j.angle),grip:'open'})||!samePose(end,result.programs[id].at(-1)))continue;
+      const objectState=savedObjectState(record,HOME_TASKS[index]);
+      result.results[id]={success:true,fingerprint:record.fingerprint,movesFingerprint:record.movesFingerprint,startPose:initial,endPose:end,objectPose:objectState.pose,objectState};
+    } catch { /* Keep the design and recording, discard stale success evidence. */ }
+  }
+  // A saved completion cannot skip an unfinished earlier task.
+  let gap=false;for(const index of order){const id=TASK_IDS[index];if(!result.results[id])gap=true;else if(gap)delete result.results[id];}
+  const unfinished=order.findIndex(i=>!result.results[TASK_IDS[i]]);
+  if(unfinished>=0&&order.indexOf(result.activeTask)>unfinished){
+    result.activeTask=order[unfinished];
+    result.design=copy(result.taskDesigns[TASK_IDS[result.activeTask]]||result.design);
+    result.taskDesigns[TASK_IDS[result.activeTask]]=copy(result.design);
+    result.stage='explore';result.notice='Earlier task changes need a new test. Your later designs and recordings were kept.';
+  }
+  if(result.stage==='complete'&&order.some(i=>!result.results[TASK_IDS[i]]))result.stage='program';
+  if(!result.basePlaced||!result.design.joints.length)result.stage=['intro','explore'].includes(result.stage)?result.stage:'explore';
+  result.designPlan.task=order.indexOf(result.activeTask);
+  result.playbackVerified=false;
+  if(raw.draft)try{result.draft=normalizeDraft(raw.draft,result);}catch{result.notice='Your recordings were kept. An incompatible point edit was discarded.';}
+  return result;
+}
+function validateOrFail(robot,moves){const check=validateMoves(robot,moves);if(!check.valid)fail(check.errors[0]);}

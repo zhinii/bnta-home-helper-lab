@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {createProject,normalizeProject,designFingerprint,programFingerprint} from '../dist/home/project.js';
+import {prepareDesignPlan} from '../dist/home/design-plan.js';
+import {newBuilderJoint} from '../dist/home/builder.js';
+import {TASK_ORDER,taskIndex,activeId,rememberDesign,taskStart,prepareRecording,recordMovement,openTask,archiveCurrentProgram,restoreAttempt,canOpenTask,playbackSegments,invalidateTask} from '../dist/home/task-sequence.js';
+import {HOME_TASKS} from '../dist/home/world-data.js';
+import {createSequenceRun} from '../dist/home/sequence-run.js';
+const copy=structuredClone;
+const p=createProject();prepareDesignPlan(p);assert.equal(activeId(p),'parcel');assert.equal(p.design.joints.length,0);
+assert.throws(()=>openTask(p,'plant'),/previous/);
+p.design.joints=[0,1,2].map(newBuilderJoint);prepareRecording(p);
+const initial=taskStart(p);let current=copy(initial);
+for(const change of [n=>n.base.x+=2,n=>n.base.yaw+=5,n=>n.angles[1]+=4,n=>n.grip='closed',n=>n.grip='open']){const previous=copy(current);change(current);recordMovement(p,previous,current);}
+assert.equal(p.programs.parcel.length,5);assert.equal(recordMovement(p,current,current),null);
+assert.throws(()=>recordMovement(p,initial,{...initial,grip:'closed'}),/last saved/);
+const mark=()=>{rememberDesign(p);const id=activeId(p),pose={position:HOME_TASKS[p.activeTask].target,quaternion:[0,0,0,1]};p.results[id]={success:true,fingerprint:designFingerprint(p.design),movesFingerprint:programFingerprint(p.programs[id]),startPose:taskStart(p),endPose:copy(p.programs[id].at(-1)),objectPose:pose,objectState:{pose}};};
+mark();const parcel=copy({design:p.taskDesigns.parcel,moves:p.programs.parcel,result:p.results.parcel});
+openTask(p,'plant');assert.deepEqual(p.design,parcel.design);assert.notEqual(p.design,p.taskDesigns.parcel);
+const old=copy(p.design);p.design.joints[0].length+=15;archiveCurrentProgram(p,old);assert.deepEqual(p.taskDesigns.parcel,parcel.design);assert.deepEqual(p.programs.parcel,parcel.moves);assert.deepEqual(p.results.parcel,parcel.result);
+prepareRecording(p);const from=taskStart(p),to=copy(from);to.angles[1]+=3;recordMovement(p,from,to);mark();const pot=copy({design:p.taskDesigns.plant,moves:p.programs.plant});
+openTask(p,'bin');assert.equal(p.design.joints[0].length,pot.design.joints[0].length);const before=copy(p.design);p.design.joints.push({...newBuilderJoint(3),axis:'z'});archiveCurrentProgram(p,before);prepareRecording(p);const b=taskStart(p),end=copy(b);end.angles[3]=45;recordMovement(p,b,end);mark();p.stage='complete';
+assert.deepEqual(p.programs.parcel,parcel.moves);assert.deepEqual(p.programs.plant,pot.moves);
+const loaded=normalizeProject(JSON.parse(JSON.stringify(p)));assert.equal(loaded.stage,'complete');assert.deepEqual(loaded.taskDesigns,p.taskDesigns);assert.equal(loaded.programs.parcel[0].angles.length,3);assert.equal(loaded.programs.bin[0].angles.length,4);assert.deepEqual(Object.keys(loaded.results),TASK_ORDER);
+const segments=playbackSegments(p);assert.deepEqual(segments.map(s=>s.id),TASK_ORDER);assert.deepEqual(segments.map(s=>s.design.joints.length),[3,3,4]);segments[0].design.joints[0].length=1;assert.deepEqual(p.taskDesigns.parcel,parcel.design);
+const calls=[];const runner=createSequenceRun(p,{makeRun:options=>{calls.push(copy(options));let status='running';return {get result(){return {status,progress:status==='success'?100:0,moveIndex:0,moveCount:1,message:'test fixture'};},pose:options.moves.at(-1),objectPose:{position:[calls.length,1,2],quaternion:[0,0,0,1]},objectState:{pose:{position:[calls.length,1,2],quaternion:[0,0,0,1]}},step(){status='success';},pause(){status='paused';},resume(){status='running';},dispose(){}};}});
+runner.step(.1);assert(runner.transitioning);runner.pause();runner.step(2);assert.equal(calls.length,1);runner.resume();runner.step(2);assert.equal(calls.length,2);assert.deepEqual(calls[1].completedObjects.parcel.pose.position,[1,1,2]);assert.equal(calls[1].design.joints.length,3);runner.step(.1);runner.step(2);assert.equal(calls[2].design.joints.length,4);assert(calls[2].completedObjects.parcel&&calls[2].completedObjects.plant);runner.step(.1);assert.equal(runner.result.status,'success');runner.dispose();
+openTask(p,'plant');const beforeRevision=copy(p.design);p.design.joints.push(newBuilderJoint(3));archiveCurrentProgram(p,beforeRevision);assert.equal(p.archives.plant.length,1);assert.equal(p.archives.plant[0].moves[0].angles.length,3);assert.equal(p.programs.plant.length,0);assert.equal(p.programs.bin[0].angles.length,4);assert(p.results.parcel);assert(!p.results.plant&&!p.results.bin);rememberDesign(p);const revised=normalizeProject(JSON.parse(JSON.stringify(p)));assert.equal(revised.archives.plant[0].design.joints.length,3);assert.equal(revised.design.joints.length,4);
+console.log('PASS task ownership, package/pot/bin gates, automatic travel/joint/gripper recording, non-aliasing design copies, per-arm save/open, archived attempts, replay transitions, pause/resume and retained object positions.');
+
+restoreAttempt(p,0);assert.equal(p.design.joints.length,3);assert.equal(p.programs.plant.length,1);assert.equal(p.archives.plant.length,0);assert(p.results.parcel&&!p.results.plant);assert.deepEqual(p.programs.parcel,parcel.moves);
+const stale=copy(loaded);stale.sceneFingerprint='old-scene';const restart=normalizeProject(stale);assert.equal(activeId(restart),'parcel');assert.deepEqual(restart.results,{});assert.deepEqual(restart.programs,loaded.programs);
+const invalid=copy(loaded);invalid.introIndex=0.5;assert.throws(()=>normalizeProject(invalid),/whole number/);
+assert.equal(canOpenTask(p,'missing'),false);
+console.log('PASS attempt restoration, scene-change invalidation, safe resume at first unfinished task and whole-number validation.');
