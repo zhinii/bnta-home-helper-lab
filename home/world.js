@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import {HOME_COLLIDERS,HOME_TASKS,FLOOR_REGIONS} from './world-data.js';
-import {batchStaticScene} from '../studio/batch-scene.js';
+import {batchStaticScene} from '../studio/batch-scene.js?v=home-startup-2';
 export function createHome(){
  const group=new THREE.Group();group.name='Family home';
  const materials=new Map(),geometries=new Set(),cameraShell=[];
