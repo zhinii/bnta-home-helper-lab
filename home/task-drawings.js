@@ -1,9 +1,11 @@
 import {HOME_TASKS,HOME_COLLIDERS} from './world-data.js';
+import {placementRegion} from './placement-region.js?v=home-placement-1';
 export const DRAWING_TASKS=['bin','plant','parcel'];
 export function drawingFacts(id){
  const task=HOME_TASKS.find(t=>t.id===id),sc=task.scenario;
  const shelf=HOME_COLLIDERS.find(c=>c.name===(id==='plant'?'flower shelf top':'parcel shelf top'));
- return {id,width:sc.objectDimensions[0],height:sc.objectDimensions[1],depth:sc.objectDimensions[2],sourceHeight:sc.sourceSurfaceY,targetHeight:sc.targetSurfaceY,shelf:id==='bin'?null:{width:shelf.size[0],depth:shelf.size[2]},clear:id==='bin'?null:[sc.targetSize[0],sc.targetSize[2]],distance:Math.round(Math.hypot(task.source[0]-task.target[0],task.source[2]-task.target[2]))};
+ const region=placementRegion(task);
+ return {id,width:sc.objectDimensions[0],height:sc.objectDimensions[1],depth:sc.objectDimensions[2],sourceHeight:sc.sourceSurfaceY,targetHeight:sc.targetSurfaceY,shelf:id==='bin'?null:{width:shelf.size[0],depth:shelf.size[2]},clear:id==='bin'?null:[region.size[0],region.size[2]],clearOffset:id==='bin'?null:[region.center[0]-shelf.center[0],region.center[2]-shelf.center[2]],distance:Math.round(Math.hypot(task.source[0]-task.target[0],task.source[2]-task.target[2]))};
 }
 const text=(x,y,value,cls='label',anchor='middle')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${value}</text>`;
 const line=(x1,y1,x2,y2,cls='dim')=>`<path d="M${x1} ${y1}L${x2} ${y2}" class="${cls}"/>`;
@@ -47,8 +49,8 @@ export function taskDrawing(id,view='side'){
   else{svg+=rect(a-f.width*s/2,y-f.depth*s/2,f.width*s,f.depth*s)+hdim(a-f.width*s/2,a+f.width*s/2,93,`${f.width} cm`)+vdim(a-40,y-f.depth*s/2,y+f.depth*s/2,`${f.depth} cm`,-1);}
   // Rotate the shelf plan on the page for a clear width/depth reading. Dimensions
   // come from the same furniture and destination data as the 3D scene.
-  const sw=Math.max(f.shelf.width,f.shelf.depth)*s,sd=Math.min(f.shelf.width,f.shelf.depth)*s;
-  svg+=rect(b-sw/2,y-sd/2,sw,sd,'furniture')+rect(b-Math.max(...f.clear)*s/2,y-Math.min(...f.clear)*s/2,Math.max(...f.clear)*s,Math.min(...f.clear)*s,'clear-area');
+  const sw=Math.max(f.shelf.width,f.shelf.depth)*s,sd=Math.min(f.shelf.width,f.shelf.depth)*s,swap=f.shelf.depth>f.shelf.width,cx=b+f.clearOffset[swap?1:0]*s,cy=y+f.clearOffset[swap?0:1]*s;
+  svg+=rect(b-sw/2,y-sd/2,sw,sd,'furniture')+rect(cx-Math.max(...f.clear)*s/2,cy-Math.min(...f.clear)*s/2,Math.max(...f.clear)*s,Math.min(...f.clear)*s,'clear-area');
   svg+=hdim(b-sw/2,b+sw/2,y-sd/2-20,`${Math.max(f.shelf.width,f.shelf.depth)} cm`)+vdim(b+sw/2+12,y-sd/2,y+sd/2,`${Math.min(f.shelf.width,f.shelf.depth)} cm`);
   svg+=text(b,232,`Clear area ${f.clear[0]} × ${f.clear[1]} cm`,'label');
  }

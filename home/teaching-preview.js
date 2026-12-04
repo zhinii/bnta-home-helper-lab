@@ -1,5 +1,5 @@
 import {gripCandidate,gripState} from '../studio/gripper.js';
-import {createHomeSimulation,advanceHomeSimulation,homeMoveDuration,interpolateHomePose,validateHomePose,validateHomeMotion,taskColliders,failureMessage,RELEASE_SETTLE_SECONDS} from './engine.js';
+import {createHomeSimulation,advanceHomeSimulation,homeMoveDuration,interpolateHomePose,validateHomePose,validateHomeMotion,taskColliders,failureMessage,RELEASE_SETTLE_SECONDS} from './engine.js?v=home-placement-1';
 import {HOME_COLLIDERS,FLOOR_REGIONS} from './world-data.js';
 
 const copy=structuredClone,DT=1/120;

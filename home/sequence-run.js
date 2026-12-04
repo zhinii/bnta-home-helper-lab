@@ -1,4 +1,4 @@
-import {createHomeRun} from './engine.js';
+import {createHomeRun} from './engine.js?v=home-placement-1';
 import {gripperMesh,isGripper} from '../studio/gripper.js';
 import {buildHand} from '../studio/hand-cad.js';
 import {HOME_TASKS} from './world-data.js';

@@ -56,7 +56,7 @@ export class TaskSimulation{
   this.world=new RAPIER.World({x:0,y:-9.81,z:0});this.world.timestep=FIXED_DT;this.world.integrationParameters.numSolverIterations=10;
   this.queue=new RAPIER.EventQueue(true);this.tags=new Map();this.environmentHandles=new Set();this.handHandles=new Set();this.objectHandles=new Set();this.robotBodies=[];
   this.handObjectContacts=new Set();this.robotObjectContacts=new Set();this.objectEnvironmentContacts=new Set();this.contactPairs=new Set();this.blockingContacts=new Map();
-  this.accumulator=0;this.settleTime=0;this.hasLifted=false;this.hasMoved=false;this.hasEngaged=false;this._elapsed=0;this._collisions=0;this._drops=0;this._success=false;this._tilted=false;this._uprightViolation=false;this._tipTime=0;this._peakTilt=0;this._pathValid=true;this._destinationSupported=false;this._progress=0;this._distance=0;this._dropEpisode=false;this._dropRecoveryTime=0;this._unsupportedStartBottom=null;this._dropReason=null;this._highestBottom=-Infinity;this._lastStatus='ready';this._message('ready');
+  this.accumulator=0;this.settleTime=0;this.hasLifted=false;this.hasMoved=false;this.hasEngaged=false;this._elapsed=0;this._collisions=0;this._drops=0;this._success=false;this._tilted=false;this._uprightViolation=false;this._tipTime=0;this._peakTilt=0;this._pathValid=true;this._destinationSupported=false;this._insideTarget=undefined;this._resting=undefined;this._progress=0;this._distance=0;this._dropEpisode=false;this._dropRecoveryTime=0;this._unsupportedStartBottom=null;this._dropReason=null;this._highestBottom=-Infinity;this._lastStatus='ready';this._message('ready');
   const names=this.scenario.destinationSupportNames;
   for(const d of this.environment){
    const desc=RAPIER.ColliderDesc.cuboid(...d.size.map(v=>v*S/2)).setTranslation(...d.center.map(v=>v*S)).setFriction(.65).setRestitution(0).setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS).setActiveCollisionTypes(RAPIER.ActiveCollisionTypes.ALL);
@@ -70,7 +70,7 @@ export class TaskSimulation{
   // Freely carried objects must respond when a kinematic support moves away.
   // Hinged doors keep a permanent physical support and may sleep normally.
   this.objectBody=this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(...source.map(v=>v*S)).setRotation(quat(normalQuaternion(sc.sourceQuaternion))).setCcdEnabled(true).setCanSleep(sc.objective==='door').setLinearDamping(.15).setAngularDamping(.5));
-  const specs=[];this.objectPoints=[];
+  const specs=[];this.objectPoints=[];this.placementPoints=null;
   const add=(desc,weight,points)=>{if(!desc)throw Error('The object collision shape could not be constructed.');specs.push({desc,weight});this.objectPoints.push(...points);};
   const cylinder=(radius,height,center=[0,0,0],weight=1)=>add(RAPIER.ColliderDesc.cylinder(height*S/2,radius*S).setTranslation(...center.map(v=>v*S)),weight,[...ringPoints(radius,-height/2,center),...ringPoints(radius,height/2,center)]);
   if(id==='kitchen'||g.type==='cup'){
@@ -87,6 +87,8 @@ export class TaskSimulation{
    }
   }else if(id==='garden'||id==='gardening'||g.type==='pot'){
    const h=g.bodyHeight??d[1],rt=g.topRadius??d[0]/2,rb=g.bottomRadius??rt,cy=g.bodyCenterY??0;
+   // A tapered pot rests on its bottom disk; the wider rim may overhang a goal.
+   if(sc.placementFootprint==='base')this.placementPoints=ringPoints(rb,-h/2,[0,cy,0]);
    const points=[...ringPoints(rb,-h/2,[0,cy,0]),...ringPoints(rt,h/2,[0,cy,0])];
    if(Math.abs(rt-rb)<1e-6)cylinder(rt,h,[0,cy,0],Math.PI*rt*rt*h);
    else{
@@ -183,9 +185,9 @@ export class TaskSimulation{
    if(hit&&hit.distance < -this.scenario.contactTolerance*S){contact.reported=true;this._collisions++;this._event('collision',contact.message,contact.params);}
   }
  }
- _bounds(q){
+ _bounds(q,points=this.objectPoints){
   if(this.scenario.objectShape==='sphere'||this.scenario.id==='classroom'){const r=this.dimensions[1]/2;return{min:[-r,-r,-r],max:[r,r,r]};}
-  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const p of this.objectPoints){const v=rotate(q,p);for(let i=0;i<3;i++){min[i]=Math.min(min[i],v[i]);max[i]=Math.max(max[i],v[i]);}}return{min,max};
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const p of points){const v=rotate(q,p);for(let i=0;i<3;i++){min[i]=Math.min(min[i],v[i]);max[i]=Math.max(max[i],v[i]);}}return{min,max};
  }
  _extents(q){const b=this._bounds(q);return b.max.map((v,i)=>Math.max(v,-b.min[i]));}
  _supportState(){
@@ -206,8 +208,9 @@ export class TaskSimulation{
   const sourceY=sc.sourceSurfaceY??(source[1]-this.dimensions[1]/2),liftHeight=Math.max(2,Math.min(7,this.dimensions[1]*.2));
   if(!this.hasLifted&&bottom>sourceY+liftHeight){this.hasLifted=true;this._event('lift','lift');}
   this._highestBottom=Math.max(this._highestBottom,bottom);
-  const inside=pos[0]+bounds.min[0]>=target[0]-ts[0]/2-.3&&pos[0]+bounds.max[0]<=target[0]+ts[0]/2+.3&&pos[2]+bounds.min[2]>=target[2]-ts[2]/2-.3&&pos[2]+bounds.max[2]<=target[2]+ts[2]/2+.3;
-  const released=!this.handObjectContacts.size&&!this.robotObjectContacts.size;
+  const footprint=this.placementPoints?this._bounds(pose.quaternion,this.placementPoints):bounds;
+  const inside=pos[0]+footprint.min[0]>=target[0]-ts[0]/2-.3&&pos[0]+footprint.max[0]<=target[0]+ts[0]/2+.3&&pos[2]+footprint.min[2]>=target[2]-ts[2]/2-.3&&pos[2]+footprint.max[2]<=target[2]+ts[2]/2+.3;
+  const released=!this.graspJoint&&!this.handObjectContacts.size&&!this.robotObjectContacts.size;
   const fallDistance=Math.max(2,this.dimensions[1]*.15),releaseLimit=sc.maxReleaseFall??5;
   const supported=!released||support.source||support.destination||support.other;
   if(!supported&&this._unsupportedStartBottom===null)this._unsupportedStartBottom=bottom;
@@ -217,6 +220,7 @@ export class TaskSimulation{
   if(fell&&!this._dropEpisode){this._dropEpisode=true;this._drops++;this._dropReason=unsafeRelease?'unsafeRelease':'outside';this._event('drop',unsafeRelease?'uncontrolledDrop':'drop',unsafeRelease?{limit:releaseLimit}:{});}
   if(supported)this._unsupportedStartBottom=null;
   const resting=magnitude(this.objectBody.linvel())<.055&&magnitude(this.objectBody.angvel())<.25;
+  this._insideTarget=inside;this._resting=resting;
   // Contact can flicker while an object rolls off an edge. Re-arm only after
   // sustained stable support, so one physical fall emits one drop event.
   this._dropRecoveryTime=!fell&&resting&&(!released||support.source||support.destination)?this._dropRecoveryTime+dt:0;
@@ -235,7 +239,7 @@ export class TaskSimulation{
   else{this._lastStatus='running';this._message(this._tilted?'upright':'approach');}
  }
  get objectPose(){const p=this.objectBody.translation(),q=this.objectBody.rotation();return{position:arr(p).map(v=>v/S),quaternion:[q.x,q.y,q.z,q.w]};}
- get metrics(){return{grip:this.gripperState||'open',gripperGap:this.gripperGap,grasped:!!this.graspJoint,gripAssisted:!!this.gripAssisted,gripMessage:this.gripMessage,status:this._lastStatus,elapsed:this._elapsed,collisions:this._collisions,drops:this._drops,tilted:!!this._tilted,uprightViolation:this._uprightViolation,peakTilt:this._peakTilt||0,pathValid:this._pathValid??true,success:this._success,progress:this._progress||0,distance:this._distance??0,message:this._lastMessage,messageKey:this._messageKey,messageParams:this._messageParams,touchingHand:this.handObjectContacts.size>0,touchingRobot:this.robotObjectContacts.size>0,destinationSupported:!!this._destinationSupported,transported:this.hasMoved,engaged:this.hasEngaged};}
+ get metrics(){return{grip:this.gripperState||'open',gripperGap:this.gripperGap,grasped:!!this.graspJoint,gripAssisted:!!this.gripAssisted,gripMessage:this.gripMessage,status:this._lastStatus,elapsed:this._elapsed,collisions:this._collisions,drops:this._drops,tilted:!!this._tilted,uprightViolation:this._uprightViolation,peakTilt:this._peakTilt||0,pathValid:this._pathValid??true,success:this._success,progress:this._progress||0,distance:this._distance??0,message:this._lastMessage,messageKey:this._messageKey,messageParams:this._messageParams,touchingHand:this.handObjectContacts.size>0,touchingRobot:this.robotObjectContacts.size>0,destinationSupported:!!this._destinationSupported,insideTarget:this._insideTarget,resting:this._resting,released:!this.graspJoint&&!this.handObjectContacts.size&&!this.robotObjectContacts.size,transported:this.hasMoved,engaged:this.hasEngaged};}
  reset(){this.world?.free();this.queue?.free();this._createWorld();}
  dispose(){this.world?.free();this.queue?.free();this.world=null;this.queue=null;}
 }

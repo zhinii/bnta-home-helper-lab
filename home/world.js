@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import {HOME_COLLIDERS,HOME_TASKS,FLOOR_REGIONS} from './world-data.js';
+import {placementRegion} from './placement-region.js?v=home-placement-1';
 import {batchStaticScene} from '../studio/batch-scene.js?v=home-startup-2';
 export function createHome(){
  const group=new THREE.Group();group.name='Family home';
@@ -60,7 +61,7 @@ export function createHome(){
  group.add(contextGroup);
  const guides=new THREE.Group();
  function outline(p,size,color,id){const start=guides.children.length;for(const sign of[-1,1]){cube([size[0],.3,1.3],[p[0],p[1],p[2]+sign*size[1]/2],color,guides);cube([1.3,.3,size[1]],[p[0]+sign*size[0]/2,p[1],p[2]],color,guides);}guides.children.slice(start).forEach(o=>o.userData.taskId=id);}
- for(const t of HOME_TASKS.filter(t=>t.id!=='door'))outline([t.target[0],t.scenario.targetSurfaceY+.5,t.target[2]],[t.scenario.targetSize[0],t.scenario.targetSize[2]],'#d7a44e',t.id);
+ for(const t of HOME_TASKS.filter(t=>t.id!=='door')){const r=placementRegion(t);outline([r.center[0],t.scenario.targetSurfaceY+.5,r.center[2]],[r.size[0],r.size[2]],'#d7a44e',t.id);}
  // Door swing guide on the porch; it is a physical hinge, not a teleport.
  const arc=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI/2;arc.push(new THREE.Vector3(45+110*Math.cos(a),.6,400+110*Math.sin(a)));}
  const doorGuide=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc),new THREE.LineBasicMaterial({color:0xc09253}));doorGuide.userData.taskId='door';guides.add(doorGuide);
