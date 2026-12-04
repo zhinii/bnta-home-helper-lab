@@ -15,6 +15,8 @@ const network=harness();network.handlers.unhandledrejection({reason:new TypeErro
 assert.match(network.elements.loading.children[1].textContent,/file did not load/);
 assert.equal(network.elements.loading.children[3].hidden,false);network.elements.loading.children[3].onclick();assert.equal(network.reloads,1);
 assert.equal(network.elements.saveStatus.textContent,'Home not loaded');
+const mixed=harness();mixed.window.homeStartup.fail(new TypeError('Failed to resolve module specifier "three"'));
+assert.match(mixed.elements.loading.children[1].textContent,/Reload to get the latest version/);
 const unsupported=harness();unsupported.window.homeStartup.stage('Starting the physics engine');unsupported.window.homeStartup.fail(new Error('WebAssembly CompileError'));
 assert.match(unsupported.elements.loading.children[1].textContent,/Update your browser/);
 assert.match(unsupported.elements.loading.children[2].textContent,/Starting the physics engine/);
@@ -27,7 +29,7 @@ function visit(file){
  const code=fs.readFileSync(file,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
  for(const match of code.matchAll(/(?:\bimport|\bexport)\s+(?:[\w*$,{}\s]+?\s+from\s*)?(['"])([^'"]+)\1/g)){
   assert(match[2].startsWith('.'),`${file} depends on import-map resolution for ${match[2]}`);
-  visit(path.resolve(path.dirname(file),match[2]));
+  visit(path.resolve(path.dirname(file),match[2].split('?')[0]));
  }
 }
 visit(path.resolve('dist/home/main.js'));

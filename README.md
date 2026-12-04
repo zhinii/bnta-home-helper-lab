@@ -24,6 +24,8 @@ The app uses locally served libraries and needs no build, API keys or database. 
 
 The home module graph uses relative URLs and does not require import-map support. Startup reports download, graphics, modeling and physics stages; failed imports and initialization errors display a reload action and the failing stage. A slow download remains recoverable without claiming the app is ready. Loading clears only after the first scene render. The existing software renderer remains available when WebGL cannot initialize.
 
+The entry module and the complete import paths to the repaired Three add-ons use versioned URLs. This bypasses pre-fix copies of OrbitControls and BufferGeometryUtils, including cached parent modules that would otherwise request those older URLs. Keep these URLs coordinated when changing that startup dependency chain. The cache regression check reproduces the unresolved `three` error with old URLs and verifies that fresh HTML loads the repaired graph without clearing browser storage.
+
 ```sh
 python3 -m http.server 8000 --directory dist
 ```
@@ -36,6 +38,7 @@ The progression checks cover independent 3/3/4-joint snapshots, automatic moveme
 
 ```sh
 node qa/startup-tests.mjs
+node --experimental-vm-modules qa/startup-cache-tests.mjs
 node qa/chase-camera-tests.mjs
 node qa/gravity-camera-tests.mjs
 node qa/teaching-preview-tests.mjs

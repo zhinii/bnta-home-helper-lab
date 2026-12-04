@@ -14,8 +14,8 @@ import {TASK_BRIEFS,briefForTask,briefTabs,briefCard} from './briefing.js';
 import {recordingGuidance,contactGuidance} from './student-guidance.js';
 import * as THREE from '../vendor/three.module.js';
 import {createWalkCamera,mapMarkup,ROOM_VIEWS,clearSight} from './walk-camera.js';
-import {OrbitControls} from '../vendor/OrbitControls.js';
-import {createHome} from './world.js';
+import {OrbitControls} from '../vendor/OrbitControls.js?v=home-startup-2';
+import {createHome} from './world.js?v=home-startup-2';
 import {createExplorationDoor,explorationDoorPose,isExploring} from './exploration-door.js';
 
 import {isMissionFloorPoint,BACKGROUND_MESSAGE} from './interaction.js';

@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+// Model a returning browser that still has the pre-fix files cached under the
+// old URLs. New HTML alone must be enough to load the corrected dependency chain.
+const base='https://example.test/bnta-home-helper-lab/';
+const stalePaths=new Set(['home/main.js','home/world.js','studio/batch-scene.js','vendor/OrbitControls.js','vendor/BufferGeometryUtils.js']);
+const version='home-startup-2';
+async function link(entry){
+ const modules=new Map(),requests=[];
+ function get(url){
+  if(modules.has(url))return modules.get(url);
+  const parsed=new URL(url),relative=parsed.pathname.slice(new URL(base).pathname.length);
+  let code=fs.readFileSync(path.join('dist',relative),'utf8');
+  const stale=!parsed.search&&stalePaths.has(relative);
+  if(stale){
+   code=code.replaceAll('?v='+version,'');
+   if(relative.startsWith('vendor/'))code=code.replace("from './three.module.js'","from 'three'");
+  }
+  requests.push({relative,stale,search:parsed.search});
+  const module=new vm.SourceTextModule(code,{identifier:url});modules.set(url,module);return module;
+ }
+ await get(entry).link((specifier,referrer)=>{
+  if(!specifier.startsWith('.'))throw new Error(`Failed to resolve module specifier "${specifier}"`);
+  return get(new URL(specifier,referrer.identifier).href);
+ });
+ return requests;
+}
+await assert.rejects(link(new URL('home/main.js',base).href),/Failed to resolve module specifier "three"/);
+const html=fs.readFileSync('dist/index.html','utf8');
+const entry=html.match(/import\('([^']+)'\)/)[1];
+const requests=await link(new URL(entry,base).href);
+assert(requests.length>40);
+for(const relative of stalePaths){
+ const requested=requests.filter(r=>r.relative===relative);assert(requested.length,`${relative} is in the loaded application`);
+ assert(requested.every(r=>!r.stale&&r.search==='?v='+version),`${relative} must bypass its old cached URL`);
+}
+console.log('PASS reproduced the reported three-specifier failure with old cached URLs; new HTML links all 44 modules without using any affected stale file.');

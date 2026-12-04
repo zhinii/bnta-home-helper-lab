@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
+import { mergeGeometries } from '../vendor/BufferGeometryUtils.js?v=home-startup-2';
 
 /**
  * Merge opaque, ordinary static meshes inside a supplied environment group.

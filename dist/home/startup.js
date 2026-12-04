@@ -23,7 +23,9 @@
     failed = true;window.clearTimeout(timer);
     var message = String(error && error.message || error || 'Unknown startup error');
     title.textContent = 'The home could not start';
-    help.textContent = /fetch|network|load.*module|import.*module/i.test(message)
+    help.textContent = /module specifier/i.test(message)
+      ? 'A required 3D file could not be loaded. Reload to get the latest version.'
+      : /fetch|network|load.*module|import.*module/i.test(message)
       ? 'A required application file did not load. Check your connection and reload.'
       : /WebAssembly|wasm|CompileError|structuredClone|Unexpected token|syntax/i.test(message)
       ? 'The browser could not start a required feature. Update your browser, then reload.'
