@@ -22,6 +22,8 @@ World units represent centimetres. The model does not assess motor torque, print
 
 The app uses locally served libraries and needs no build, API keys or database. `main` contains source and QA; `gh-pages` publishes `dist/`. For a local preview:
 
+The home module graph uses relative URLs and does not require import-map support. Startup reports download, graphics, modeling and physics stages; failed imports and initialization errors display a reload action and the failing stage. A slow download remains recoverable without claiming the app is ready. Loading clears only after the first scene render. The existing software renderer remains available when WebGL cannot initialize.
+
 ```sh
 python3 -m http.server 8000 --directory dist
 ```
@@ -33,6 +35,7 @@ Open http://localhost:8000/. Install development dependencies with `npm ci` befo
 The progression checks cover independent 3/3/4-joint snapshots, automatic movement recording, previous-attempt recovery, JSON reopening, attempt-based task order and cumulative object state. The physical replay uses ordinary recorded joint/base positions, with no scripted object placement or success overrides.
 
 ```sh
+node qa/startup-tests.mjs
 node qa/chase-camera-tests.mjs
 node qa/gravity-camera-tests.mjs
 node qa/teaching-preview-tests.mjs
