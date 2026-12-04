@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {TaskSimulation} from '../dist/studio/simulation.js';
+import {TaskSimulation} from '../dist/home/engine.js';
 import {initHomePhysics,createHomeRun} from '../dist/home/engine.js';
 import {gripperMesh,gripCandidate} from '../dist/studio/gripper.js';
 import {createTeachingPreview} from '../dist/home/teaching-preview.js';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {initHomePhysics,createHomeRun,BasketSimulation,DoorSimulation} from './dist/home/engine.js';
-import {TaskSimulation} from './dist/studio/simulation.js';
+import {TaskSimulation} from './dist/home/engine.js';
 import {gripperMesh,gripCandidate,gripState,GRIPPER_TYPE,GRIPPER,gripperBoxes,createGripperVisual} from './dist/studio/gripper.js';
 import {Box3} from './dist/vendor/three.module.js';
 import {HOME_TASKS} from './dist/home/world-data.js';

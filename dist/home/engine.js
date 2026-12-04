@@ -1,6 +1,7 @@
 import {gripState} from '../studio/gripper.js';
+import {placementRegion} from './placement-region.js?v=home-placement-1';
 import RAPIER from '../vendor/rapier.mjs';
-import {TaskSimulation, initPhysics} from '../studio/simulation.js';
+import {TaskSimulation, initPhysics} from '../studio/simulation.js?v=home-placement-1';
 import {forwardKinematics, getBaseProfile} from '../studio/robot.js';
 import {HOME_TASKS, FLOOR_REGIONS, HOME_COLLIDERS} from './world-data.js';
 import {createWaterState, advanceWaterState} from './water.js';
@@ -125,12 +126,13 @@ class BasketSimulation extends TaskSimulation {
     const pose = this.objectPose, position = pose.position, sc = this.scenario;
     const up = rotate(pose.quaternion, [0, 1, 0]);
     const tilt = Math.acos(Math.max(-1, Math.min(1, up[1]))) * 180 / Math.PI;
-    const support = this._supportState(), released = !this.handObjectContacts.size && !this.robotObjectContacts.size;
+    const support = this._supportState(), released = !this.graspJoint && !this.handObjectContacts.size && !this.robotObjectContacts.size;
     const target = sc.target || sc.source, size = sc.targetSize || [100, 100, 100];
     const bounds = this._bounds(pose.quaternion);
     const inside = position[0] + bounds.min[0] >= target[0] - size[0] / 2 && position[0] + bounds.max[0] <= target[0] + size[0] / 2 && position[2] + bounds.min[2] >= target[2] - size[2] / 2 && position[2] + bounds.max[2] <= target[2] + size[2] / 2;
     const linear = this.objectBody.linvel(), angular = this.objectBody.angvel();
     const resting = Math.hypot(linear.x, linear.y, linear.z) < .055 && Math.hypot(angular.x, angular.y, angular.z) < .25;
+    this._insideTarget=inside;this._resting=resting;
     this._tilted = tilt > (sc.maxTiltDegrees ?? 12); this._peakTilt = Math.max(this._peakTilt, tilt);
     this._destinationSupported = support.destination; this._pathValid = this._collisions === 0;
     this.hasMoved ||= tilt < 70;
@@ -241,9 +243,12 @@ export function failureMessage(metrics, task, event) {
   if (task.scenario?.objective === 'door') return metrics.message || 'Push the door open, then move your tool clear.';
   if (!metrics.engaged) return 'The tool did not touch the object. Move closer and adjust its approach.';
   if (task.scenario?.objective === 'water') return metrics.message || 'Fill the can, water the planter, then return the can to its stand.';
-  if (task.scenario?.objective === 'upright' || task.id === 'basket') return 'The bin is not standing freely yet. Turn it upright, then move the tool away.';
+  if (metrics.grasped) return 'Open the gripper to release the object, then move the tool clear.';
   if (metrics.touchingHand || metrics.touchingRobot) return 'Move the tool away after placing the object.';
   if (!metrics.destinationSupported) return 'The object did not land on its destination. Move it above the marked surface and release again.';
+  if (metrics.tilted) return task.id==='bin'?'Stand the bin upright before finishing.':'Set the pot upright on the shelf before finishing.';
+  if (metrics.insideTarget===false) return task.id==='bin'?'The bin is outside its marked floor area. Move it inside the outline.':task.id==='plant'?'The pot is on the shelf, but its base is outside the marked clear area. Move the base inside the outline.':'The package is on the shelf, but part of it extends beyond the marked area. Move it farther onto the shelf.';
+  if (metrics.resting===false) return 'The object is still moving. Let it settle on the destination.';
   return 'Let the object settle upright before finishing.';
 }
 
@@ -254,7 +259,8 @@ export function homeMoveDuration(from,to,duration=1){
 }
 export function createHomeSimulation({design,handMesh,task,startPose,completedObjects={},colliders=HOME_COLLIDERS,onEvent=()=>{}}){
  const initialObject=taskObjectState(task,completedObjects);
- const scenario={...task.scenario,allowGravityRelease:true,contactTolerance:.2,source:initialObject.pose.position,sourceQuaternion:initialObject.pose.quaternion,initialWater:initialObject.water,target:task.scenario.objective==='water'?task.scenario.target:task.target||task.scenario.target};
+ const region=placementRegion(task,colliders);
+ const scenario={...task.scenario,allowGravityRelease:true,contactTolerance:.2,source:initialObject.pose.position,sourceQuaternion:initialObject.pose.quaternion,initialWater:initialObject.water,target:task.scenario.objective==='water'?task.scenario.target:region.center,targetSize:region.size,...(task.id==='plant'?{placementFootprint:'base'}:{})};
  const Simulation=scenario.objective==='door'?DoorSimulation:scenario.objective==='water'?WaterSimulation:scenario.objective==='upright'||task.id==='basket'?BasketSimulation:TaskSimulation;
  const simulation=new Simulation({scenario,colliders:taskColliders(task,completedObjects,colliders),handMesh,onEvent});
  const fk=forwardKinematics(design,startPose.angles,startPose.base);
@@ -343,7 +349,7 @@ export function createHomeRun({design, handMesh, task, startPose, moves = [], co
   };
 }
 
-export {BasketSimulation, WaterSimulation};
+export {BasketSimulation, WaterSimulation, TaskSimulation};
 
 /** Brief, isolated physical check of the starting pose, not a reachability claim.
  * It never changes the live scene, project results, or saved object poses. */
