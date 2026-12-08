@@ -1,4 +1,4 @@
-import {gripState} from '../studio/gripper.js';
+import {gripState} from '../studio/gripper.js?v=home-grip-audit-1';
 import {selectedTaskIndices} from './lesson.js';
 import {HOME_TASKS} from './world-data.js';
 

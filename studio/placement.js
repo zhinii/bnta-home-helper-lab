@@ -1,4 +1,4 @@
-import {forwardKinematics,getBaseFootprint} from './robot.js';
+import {forwardKinematics,getBaseFootprint} from './robot.js?v=home-grip-audit-1';
 
 const EPS=.001,CONTACT_TOLERANCE=.5;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);

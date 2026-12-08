@@ -1,6 +1,6 @@
 import {HOME_TASKS,DOOR} from './world-data.js';
-import {makeMove,designFingerprint,programFingerprint} from './project.js';
-import {samePose} from './workflow.js';
+import {makeMove,designFingerprint,programFingerprint} from './project.js?v=home-grip-audit-1';
+import {samePose} from './workflow.js?v=home-grip-audit-1';
 
 export const TASK_ORDER=Object.freeze(['parcel','plant','bin']);
 export const TASK_LABELS=Object.freeze({parcel:'Package',plant:'Pot',bin:'Bin'});

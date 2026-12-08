@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
 import {HOME_START,HOME_TASKS,HOME_COLLIDERS} from './world-data.js';
-import {GRIPPER_TYPE} from '../studio/gripper.js';
+import {GRIPPER_TYPE} from '../studio/gripper.js?v=home-grip-audit-1';
 
 export const DESIGN_TASK_IDS=Object.freeze(['parcel','plant','bin']);
 export const PLAN_REACH_DISTANCE=130;

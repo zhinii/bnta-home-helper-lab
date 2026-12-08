@@ -1,8 +1,8 @@
-import {createHomeRun} from './engine.js?v=home-placement-1';
-import {gripperMesh,isGripper} from '../studio/gripper.js';
+import {createHomeRun} from './engine.js?v=home-grip-audit-1';
+import {gripperMesh,isGripper} from '../studio/gripper.js?v=home-grip-audit-1';
 import {buildHand} from '../studio/hand-cad.js';
 import {HOME_TASKS} from './world-data.js';
-import {playbackSegments,openDoorState} from './task-sequence.js';
+import {playbackSegments,openDoorState} from './task-sequence.js?v=home-grip-audit-1';
 
 /** Re-test every saved segment with its own arm; retain the placed objects. */
 export function createSequenceRun(project,{makeRun=createHomeRun}={}){

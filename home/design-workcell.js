@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
-import {createRobot,forwardKinematics} from '../studio/robot.js';
-import {gripperMesh} from '../studio/gripper.js';
-import {previewForTask} from './design-plan.js';
+import {createRobot,forwardKinematics} from '../studio/robot.js?v=home-grip-audit-1';
+import {gripperMesh} from '../studio/gripper.js?v=home-grip-audit-1';
+import {previewForTask} from './design-plan.js?v=home-grip-audit-1';
 import {framePoints} from './renderer.js';
 
 const copy=value=>JSON.parse(JSON.stringify(value));

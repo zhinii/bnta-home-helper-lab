@@ -1,6 +1,6 @@
-import {GRIPPER,gripperBoxes,gripCandidate} from './gripper.js';
+import {GRIPPER,gripperBoxes,gripCandidate} from './gripper.js?v=home-grip-audit-1';
 import RAPIER from '../vendor/rapier.mjs';
-import {isSelectedBaseSupportContact} from './placement.js';
+import {isSelectedBaseSupportContact} from './placement.js?v=home-grip-audit-1';
 
 // One model millimetre represents one real-world centimetre in the 1:10 scenes.
 export const PHYSICS_SCALE = 0.01;
@@ -124,7 +124,7 @@ export class TaskSimulation{
  }
  _createHand(){
   this.handBody=this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(...this.handPose.position.map(v=>v*S)).setRotation(quat(this.handPose.quaternion)));
-  this.graspJoint=null;this.gripperState='open';this.gripperGap=GRIPPER.openGap;this.gripMessage='';this.gripAssisted=false;this.jawColliders=[];
+  this.graspJoint=null;this.gripperState='open';this.gripperGap=GRIPPER.openGap;this.gripperCenter=0;this.gripMessage='';this.gripAssisted=false;this.jawColliders=[];
   if(this.handMesh?.gripper){for(const [i,b]of gripperBoxes().entries()){const d=RAPIER.ColliderDesc.cuboid(...b.size.map(v=>v*S/2)).setTranslation(...b.position.map(v=>v*S)).setFriction(1.2).setRestitution(0).setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS).setActiveCollisionTypes(RAPIER.ActiveCollisionTypes.ALL);const c=this.world.createCollider(d,this.handBody);this.handHandles.add(c.handle);this.tags.set(c.handle,{role:'hand',name:b.id,id:'hand'});if(i)this.jawColliders.push(c);}}
   else if(this.handMesh?.positions?.length&&this.handMesh?.indices?.length){const positions=Float32Array.from(this.handMesh.positions,v=>v*S);const desc=RAPIER.ColliderDesc.trimesh(positions,new Uint32Array(this.handMesh.indices)).setFriction(.9).setRestitution(0).setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS).setActiveCollisionTypes(RAPIER.ActiveCollisionTypes.ALL);const c=this.world.createCollider(desc,this.handBody);this.handHandles.add(c.handle);this.tags.set(c.handle,{role:'hand',name:'end effector',id:'hand'});}
  }
@@ -136,15 +136,15 @@ export class TaskSimulation{
   }
   if(empty||this.scenario.objective==='door'){this._setJawGap(GRIPPER.closedGap);return {valid:true};}
   const found=gripCandidate(this.handPose,this.objectPose,this.objectPoints);
-  if(!found.valid){this._setJawGap(GRIPPER.closedGap);this.gripMessage=found.message;return found;}
-  this._setJawGap(found.gap);
+  if(!found.valid){this.gripperState='open';this._setJawGap(GRIPPER.openGap);this.gripMessage=found.message;return found;}
+  this._setJawGap(found.gap,found.centre);
   // A simplified firm grasp joins the object at its current pose. Opening
   // removes the joint, returning the object to gravity and surface contact.
   const data=RAPIER.JointData.fixed(xyz(found.position,S),quat(found.quaternion),{x:0,y:0,z:0},{x:0,y:0,z:0,w:1});
   this.graspJoint=this.world.createImpulseJoint(data,this.handBody,this.objectBody,true);this.graspJoint.setContactsEnabled(false);
   this.graspOffset=found;this.gripAssisted=found.assisted;this.handObjectContacts.add('gripper-grasp');this.hasEngaged=true;this.objectBody.wakeUp();return found;
  }
- _setJawGap(gap){this.gripperGap=gap;this.jawColliders.forEach((c,i)=>c.setTranslationWrtParent({x:(i?1:-1)*(gap/2+2)*S,y:33*S,z:0}));}
+ _setJawGap(gap,centre=0){this.gripperGap=gap;this.gripperCenter=centre;this.jawColliders.forEach((c,i)=>c.setTranslationWrtParent({x:(centre+(i?1:-1)*(gap/2+2))*S,y:33*S,z:0}));}
  setHandPose(pose,immediate=false){this.handPose=validPose(pose);if(immediate){const p=xyz(this.handPose.position,S),q=quat(this.handPose.quaternion);this.handBody.setTranslation(p,true);this.handBody.setRotation(q,true);this.handBody.setNextKinematicTranslation(p);this.handBody.setNextKinematicRotation(q);if(this.handObjectContacts.size)this.objectBody.wakeUp();}}
  setHandMesh(mesh){this.handMesh=mesh;if(this.handBody){this.handHandles.forEach(h=>this.tags.delete(h));this.handHandles.clear();this.handObjectContacts.clear();this.world.removeRigidBody(this.handBody);this.objectBody.wakeUp();}this._createHand();}
  setRobotBodies(descriptors=[],immediate=false){
@@ -161,7 +161,7 @@ export class TaskSimulation{
  _collision(a,b,start){
   const ta=this.tags.get(a),tb=this.tags.get(b);if(!ta||!tb)return;const key=pairKey(a,b),roles=[ta.role,tb.role];
   const track=set=>{if(start)set.add(key);else set.delete(key);};
-  if(roles.includes('object')){if(!start)this.blockingContacts.delete(key);if(start&&this.graspJoint&&roles.includes('environment')){const e=ta.role==='environment'?ta:tb;const allowed=[...(this.scenario.sourceSupportNames||[]),...(this.scenario.destinationSupportNames||[])];if(!allowed.includes(e.name))this._blockingContact(a,b,'collision',{part:'carried object',obstacle:e.name},true);}if(roles.includes('hand')){track(this.handObjectContacts);if(start)this.hasEngaged=true;}if(roles.includes('robot'))track(this.robotObjectContacts);if(roles.includes('environment'))track(this.objectEnvironmentContacts);return;}
+  if(roles.includes('object')){if(!start)this.blockingContacts.delete(key);if(start&&this.graspJoint&&roles.includes('environment')){const e=ta.role==='environment'?ta:tb;this._blockingContact(a,b,'collision',{part:'carried object',obstacle:e.name},true);}if(roles.includes('hand')){track(this.handObjectContacts);if(start)this.hasEngaged=true;}if(roles.includes('robot'))track(this.robotObjectContacts);if(roles.includes('environment'))track(this.objectEnvironmentContacts);return;}
   const env=ta.role==='environment'?ta:tb.role==='environment'?tb:null,moving=ta.role==='hand'||ta.role==='robot'?ta:tb.role==='hand'||tb.role==='robot'?tb:null;
   let self=false;
   if(env&&moving){if(moving.role==='robot'&&isSelectedBaseSupportContact(this.scenario,moving.descriptor,env.descriptor))return;if((/^(floor|ground|paving)/i.test(env.name)||this.scenario.robotBaseSupportNames?.includes(env.name))&&(moving.kind==='base'||moving.kind==='wheel'||/base|wheel/i.test(moving.name)))return;}
@@ -178,10 +178,32 @@ export class TaskSimulation{
   this.blockingContacts.set(pairKey(a,b),{a,b,message,params,carried,reported:false});
  }
  _checkBlockingContacts(){
+  // Grasping can begin while an object already touches furniture. Check those
+  // pairs too; a shelf may support an object but its sides are still solid.
+  if(this.graspJoint)for(const key of this.objectEnvironmentContacts){
+   if(this.blockingContacts.has(key))continue;
+   const [a,b]=key.split(':').map(Number),ta=this.tags.get(a),tb=this.tags.get(b),env=ta?.role==='environment'?ta:tb;
+   if(env)this._blockingContact(a,b,'collision',{part:'carried object',obstacle:env.name},true);
+  }
+  const supporting=this.graspJoint?this._supportState().handles:null;
   for(const contact of this.blockingContacts.values()){
    if(contact.reported||contact.carried&&!this.graspJoint)continue;
    const a=this.world.getCollider(contact.a),b=this.world.getCollider(contact.b);
    const hit=a&&b?a.contactCollider(b,.01):null;
+   if(contact.carried&&hit){
+    const ta=this.tags.get(contact.a),tb=this.tags.get(contact.b),env=ta?.role==='environment'?ta:tb;
+    const supports=[...(this.scenario.sourceSupportNames||[]),...(this.scenario.destinationSupportNames||[])];
+    // Top support is normal placement contact, including contact with a tilted
+    // corner. A named shelf is exempt only while it really supports the object;
+    // its side, underside and deep penetration remain obstacles. A locked
+    // grasp has up to 5 cm of top-contact tolerance before a release.
+    if(supports.includes(env?.name)){
+     const d=env.descriptor,pose=this.objectPose,top=d.center[1]+d.size[1]/2,bottom=pose.position[1]+this._bounds(pose.quaternion).min[1];
+     const above=Math.abs(pose.position[0]-d.center[0])<=d.size[0]/2&&Math.abs(pose.position[2]-d.center[2])<=d.size[2]/2;
+     const envHandle=ta?.role==='environment'?contact.a:contact.b;
+     if(above&&pose.position[1]>top&&bottom>=top-5&&supporting.has(envHandle))continue;
+    }
+   }
    if(hit&&hit.distance < -this.scenario.contactTolerance*S){contact.reported=true;this._collisions++;this._event('collision',contact.message,contact.params);}
   }
  }
@@ -191,13 +213,13 @@ export class TaskSimulation{
  }
  _extents(q){const b=this._bounds(q);return b.max.map((v,i)=>Math.max(v,-b.min[i]));}
  _supportState(){
-  let destination=false,source=false,other=false;
+  let destination=false,source=false,other=false;const handles=new Set();
   const cy=this.objectBody.translation().y;
   for(const key of this.objectEnvironmentContacts){const[a,b]=key.split(':').map(Number),ta=this.tags.get(a),tb=this.tags.get(b),e=ta?.role==='environment'?ta:tb?.role==='environment'?tb:null;if(!e)continue;
    const ca=this.world.getCollider(a),cb=this.world.getCollider(b);if(!ca||!cb)continue;
    let supported=false;this.world.contactPair(ca,cb,m=>{if(Math.abs(m.normal().y)<.6)return;for(let i=0;i<m.numSolverContacts();i++){if(m.solverContactDist(i)<.5*S&&m.solverContactPoint(i).y<cy+.2*S){supported=true;break;}}});
-   if(supported){if(e.destination)destination=true;else if(this.scenario.sourceSupportNames?.includes(e.name)||/^source/i.test(e.name))source=true;else other=true;}
-  }return{destination,source,other};
+   if(supported){handles.add(ta?.role==='environment'?a:b);if(e.destination)destination=true;else if(this.scenario.sourceSupportNames?.includes(e.name)||/^source/i.test(e.name))source=true;else other=true;}
+  }return{destination,source,other,handles};
  }
  _evaluate(dt){
   const pose=this.objectPose,pos=pose.position,sc=this.scenario,source=sc.source||[-90,53,-30],target=sc.target||[110,43,-70],ts=sc.targetSize||[74,80,74],bounds=this._bounds(pose.quaternion),bottom=pos[1]+bounds.min[1],support=this._supportState();
@@ -239,7 +261,27 @@ export class TaskSimulation{
   else{this._lastStatus='running';this._message(this._tilted?'upright':'approach');}
  }
  get objectPose(){const p=this.objectBody.translation(),q=this.objectBody.rotation();return{position:arr(p).map(v=>v/S),quaternion:[q.x,q.y,q.z,q.w]};}
- get metrics(){return{grip:this.gripperState||'open',gripperGap:this.gripperGap,grasped:!!this.graspJoint,gripAssisted:!!this.gripAssisted,gripMessage:this.gripMessage,status:this._lastStatus,elapsed:this._elapsed,collisions:this._collisions,drops:this._drops,tilted:!!this._tilted,uprightViolation:this._uprightViolation,peakTilt:this._peakTilt||0,pathValid:this._pathValid??true,success:this._success,progress:this._progress||0,distance:this._distance??0,message:this._lastMessage,messageKey:this._messageKey,messageParams:this._messageParams,touchingHand:this.handObjectContacts.size>0,touchingRobot:this.robotObjectContacts.size>0,destinationSupported:!!this._destinationSupported,insideTarget:this._insideTarget,resting:this._resting,released:!this.graspJoint&&!this.handObjectContacts.size&&!this.robotObjectContacts.size,transported:this.hasMoved,engaged:this.hasEngaged};}
+ get metrics(){return{grip:this.gripperState||'open',gripperGap:this.gripperGap,gripperCenter:this.gripperCenter,grasped:!!this.graspJoint,gripAssisted:!!this.gripAssisted,gripMessage:this.gripMessage,status:this._lastStatus,elapsed:this._elapsed,collisions:this._collisions,drops:this._drops,tilted:!!this._tilted,uprightViolation:this._uprightViolation,peakTilt:this._peakTilt||0,pathValid:this._pathValid??true,success:this._success,progress:this._progress||0,distance:this._distance??0,message:this._lastMessage,messageKey:this._messageKey,messageParams:this._messageParams,touchingHand:this.handObjectContacts.size>0,touchingRobot:this.robotObjectContacts.size>0,destinationSupported:!!this._destinationSupported,insideTarget:this._insideTarget,resting:this._resting,released:!this.graspJoint&&!this.handObjectContacts.size&&!this.robotObjectContacts.size,transported:this.hasMoved,engaged:this.hasEngaged};}
+ /** Transaction for a teaching command: failed moves restore without replaying
+  * hundreds of earlier points. Physics handles remain stable in a snapshot. */
+ checkpoint(){
+  if(this.hinge)return null;
+  const retained=new Set(['scenario','environment','handMesh','onEvent','world','queue','objectBody','handBody','graspJoint','robotBodies','jawColliders']);
+  const state=structuredClone(Object.fromEntries(Object.entries(this).filter(([key])=>!retained.has(key))));
+  return {world:this.world.takeSnapshot(),state,object:this.objectBody.handle,hand:this.handBody.handle,grasp:this.graspJoint?.handle,robot:this.robotBodies.map(b=>[b.body.handle,b.collider.handle]),jaws:this.jawColliders.map(c=>c.handle)};
+ }
+ restoreCheckpoint(saved){
+  const world=RAPIER.World.restoreSnapshot(saved.world);
+  this.world.free();this.queue.free();this.world=world;this.queue=new RAPIER.EventQueue(true);
+  // Remove optional fields (such as a newly created grasp offset) added by the
+  // rejected command, then put contact and outcome state back exactly.
+  for(const key of ['graspOffset'])if(!(key in saved.state))delete this[key];
+  Object.assign(this,structuredClone(saved.state));
+  this.objectBody=world.getRigidBody(saved.object);this.handBody=world.getRigidBody(saved.hand);
+  this.graspJoint=saved.grasp===undefined?null:world.getImpulseJoint(saved.grasp);
+  this.robotBodies=saved.robot.map(([b,c])=>({body:world.getRigidBody(b),collider:world.getCollider(c)}));
+  this.jawColliders=saved.jaws.map(c=>world.getCollider(c));
+ }
  reset(){this.world?.free();this.queue?.free();this._createWorld();}
  dispose(){this.world?.free();this.queue?.free();this.world=null;this.queue=null;}
 }
