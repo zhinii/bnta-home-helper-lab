@@ -1,4 +1,4 @@
-import {createGripperVisual} from './gripper.js';
+import {createGripperVisual} from './gripper.js?v=home-grip-audit-1';
 import * as THREE from '../vendor/three.module.js';
 
 const DEG = Math.PI / 180;
@@ -275,7 +275,7 @@ export function createRobot(input, handMesh) {
   return {
     group,
     update,
-    setGripper:(state,gap)=>gripper?.update(state,gap),
+    setGripper:(state,gap,centre)=>gripper?.update(state,gap,centre),
     getHandPose: () => {
       group.updateMatrixWorld(true); const position = new THREE.Vector3(), quaternion = new THREE.Quaternion(), scale = new THREE.Vector3(); handFrame.matrixWorld.decompose(position, quaternion, scale);
       return { position: position.toArray(), quaternion: quaternion.toArray() };

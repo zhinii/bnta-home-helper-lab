@@ -1,8 +1,8 @@
-import {gripState} from '../studio/gripper.js';
+import {gripState} from '../studio/gripper.js?v=home-grip-audit-1';
 import {placementRegion} from './placement-region.js?v=home-placement-1';
 import RAPIER from '../vendor/rapier.mjs';
-import {TaskSimulation, initPhysics} from '../studio/simulation.js?v=home-placement-1';
-import {forwardKinematics, getBaseProfile} from '../studio/robot.js';
+import {TaskSimulation, initPhysics} from '../studio/simulation.js?v=home-grip-audit-1';
+import {forwardKinematics, getBaseProfile} from '../studio/robot.js?v=home-grip-audit-1';
 import {HOME_TASKS, FLOOR_REGIONS, HOME_COLLIDERS} from './world-data.js';
 import {createWaterState, advanceWaterState} from './water.js';
 

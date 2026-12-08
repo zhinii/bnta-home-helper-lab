@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
-import {GRIPPER} from '../studio/gripper.js';
+import {GRIPPER} from '../studio/gripper.js?v=home-grip-audit-1';
 
-export function gripperTCP(handPose){return new THREE.Vector3(...GRIPPER.centre).applyQuaternion(new THREE.Quaternion(...handPose.quaternion)).add(new THREE.Vector3(...handPose.position));}
+export function gripperTCP(handPose,centre=0){return new THREE.Vector3(centre,GRIPPER.centre[1],GRIPPER.centre[2]).applyQuaternion(new THREE.Quaternion(...handPose.quaternion)).add(new THREE.Vector3(...handPose.position));}
 
 /** Raycast against physical room surfaces, excluding the robot and held object. */
 export function createTCPGuide(colliders){
@@ -16,9 +16,9 @@ export function createTCPGuide(colliders){
  const dot=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,6),markMaterial);dot.renderOrder=9;group.add(dot);
  const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);let cached='',projection=null;
  return {group,
-  update(handPose){
-   const key=JSON.stringify(handPose);if(key===cached)return projection;cached=key;
-   const tcp=gripperTCP(handPose);ray.set(tcp,down);ray.near=0;ray.far=2000;
+  update(handPose,centre=0){
+   const key=JSON.stringify([handPose,centre]);if(key===cached)return projection;cached=key;
+   const tcp=gripperTCP(handPose,centre);ray.set(tcp,down);ray.near=0;ray.far=2000;
    const hit=ray.intersectObjects(surfaces,false)[0],end=hit?hit.point.clone():new THREE.Vector3(tcp.x,0,tcp.z);
    projection={tcp:tcp.toArray(),point:end.toArray(),surface:hit?.object.name||null,height:Math.max(0,tcp.y-end.y)};
    const positions=line.geometry.attributes.position;positions.setXYZ(0,tcp.x,tcp.y,tcp.z);positions.setXYZ(1,end.x,end.y+.4,end.z);positions.needsUpdate=true;line.geometry.computeBoundingSphere();line.computeLineDistances();

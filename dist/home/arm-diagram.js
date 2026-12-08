@@ -1,6 +1,6 @@
-import {forwardKinematics,getBaseProfile} from '../studio/robot.js';
+import {forwardKinematics,getBaseProfile} from '../studio/robot.js?v=home-grip-audit-1';
 import {Quaternion,Vector3} from '../vendor/three.module.js';
-import {gripperBoxes} from '../studio/gripper.js';
+import {gripperBoxes} from '../studio/gripper.js?v=home-grip-audit-1';
 
 const W=600,H=330,DEG=Math.PI/180,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const copy=value=>structuredClone(value),round=value=>Math.round(value*10)/10;

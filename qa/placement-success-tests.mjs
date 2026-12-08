@@ -16,6 +16,14 @@ function options(f){return {design:f.design,handMesh,task:task(f.taskId),startPo
 function finish(run){let n=0;while(run.result.status==='running'&&n++<150000)run.step(1/120);assert(n<150000);return run.result;}
 for(const f of fixtures){
  const run=createHomeRun(options(f)),r=finish(run);
+ if(f.taskId==='parcel'){
+  // These legacy recordings pushed the held box through the shelf, which used
+  // to be entirely exempt from carried-object collision checks.
+  assert.equal(r.status,'failed',`${f.label}: shelf penetration must be caught`);
+  assert.match(r.message,/carried object touched parcel shelf top/);
+  assert(r.collisions>0);assert(r.grasped);assert.equal(r.released,false);run.dispose();
+  console.log('PASS detected legacy shelf penetration',f.label);continue;
+ }
  assert.equal(r.status,'success',`${f.label}: ${r.message}`);
  for(const key of ['released','insideTarget','resting','destinationSupported'])assert.equal(r[key],true,`${f.label}: ${key}`);
  assert.equal(r.collisions,0);assert.equal(r.drops,0);run.dispose();
@@ -30,9 +38,9 @@ for(const label of ['parcel-234','plant-88','bin-78']){
  project.results[id]={attempted:true,fingerprint:designFingerprint(o.design),movesFingerprint:programFingerprint(o.moves)};
 }
 const sequence=createSequenceRun(project),sequenceResult=finish(sequence);
-assert.equal(sequenceResult.status,'success',sequenceResult.message);
-assert.deepEqual(sequenceResult.outcomes.map(r=>[r.id,r.success]),[['parcel',true],['plant',true],['bin',true]]);
-sequence.dispose();console.log('PASS saved package, pot and bin as one continuous program.');
+assert.equal(sequenceResult.status,'completed',sequenceResult.message);
+assert.deepEqual(sequenceResult.outcomes.map(r=>[r.id,r.success]),[['parcel',false],['plant',true],['bin',true]]);
+sequence.dispose();console.log('PASS continuous program keeps collision feedback and proceeds through pot and bin.');
 // Each shelf uses the same region for the drawing and physical placement check.
 for(const id of ['plant','parcel']){const region=placementRegion(task(id));assert.deepEqual(drawingFacts(id).clear,[region.size[0],region.size[2]]);}
 assert.deepEqual(placementRegion(task('parcel')).size,[110,80,50]);
@@ -49,6 +57,7 @@ function placement(id,position,quaternion=[0,0,0,1],seconds=2){
  for(let i=0;i<seconds*120;i++)sim.step(1/120);
  const result={...sim.metrics,pose:sim.objectPose,message:failureMessage(sim.metrics,task(id))};sim.dispose();return result;
 }
+const packageOnShelf=placement('parcel',[391.5,82,174.55]);assert(packageOnShelf.success,'a released package on the usable shelf passes');
 const rim=placement('plant',[-488,96,-315]);assert(rim.success,'a supported base fits even if the rim extends outside the outline');
 const outside=placement('plant',[-453,96,-315]);assert(outside.destinationSupported&&outside.released);assert.equal(outside.insideTarget,false);assert.equal(outside.success,false);assert.match(outside.message,/base is outside/);
 const wrongSurface=placement('plant',[-345,61,-130]);assert.equal(wrongSurface.success,false);assert.equal(wrongSurface.destinationSupported,false);

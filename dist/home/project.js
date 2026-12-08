@@ -1,5 +1,5 @@
-import {GRIPPER_TYPE,gripState,isGripper} from '../studio/gripper.js';
-import {normalizeDesignPlan} from './design-plan.js';
+import {GRIPPER_TYPE,gripState,isGripper} from '../studio/gripper.js?v=home-grip-audit-1';
+import {normalizeDesignPlan} from './design-plan.js?v=home-grip-audit-1';
 import {createPlan,normalizePlan} from './planning.js';
 import {matchingToolChoice} from './tool-choices.js';
 import {normalizeDiscovery,selectedTaskIndices} from './lesson.js';

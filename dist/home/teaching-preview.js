@@ -1,5 +1,5 @@
-import {gripCandidate,gripState} from '../studio/gripper.js';
-import {createHomeSimulation,advanceHomeSimulation,homeMoveDuration,interpolateHomePose,validateHomePose,validateHomeMotion,taskColliders,failureMessage,RELEASE_SETTLE_SECONDS} from './engine.js?v=home-placement-1';
+import {gripCandidate,gripState} from '../studio/gripper.js?v=home-grip-audit-1';
+import {createHomeSimulation,advanceHomeSimulation,homeMoveDuration,interpolateHomePose,validateHomePose,validateHomeMotion,taskColliders,failureMessage,RELEASE_SETTLE_SECONDS} from './engine.js?v=home-grip-audit-1';
 import {HOME_COLLIDERS,FLOOR_REGIONS} from './world-data.js';
 
 const copy=structuredClone,DT=1/120;
@@ -57,19 +57,19 @@ export function createTeachingPreview({design,handMesh,task,startPose,completedO
   },
   attempt(point){
    if(disposed)throw Error('Teaching preview is closed.');
-   const repairing=fault?{...fault}:null,accepted=points.slice();
+   const repairing=fault?{...fault}:null,accepted=points.slice(),saved=simulation.checkpoint(),savedPose=copy(pose),savedCollision=lastCollision;
    // A corrected command can replace a blocked saved point from the last safe
    // physical pose. A fault is feedback, not a latch that disables all controls.
    fault=null;const result=advance(point);
-   if(!result.valid){restore(accepted);fault=repairing;return result;}
+   if(!result.valid){if(saved){simulation.restoreCheckpoint(saved);pose=savedPose;lastCollision=savedCollision;}else restore(accepted);fault=repairing;return result;}
    points.push(copy(point));requested=points.map(key);return {...result,...(repairing?{repairedIndex:repairing.index}:{})};
   },
   get pose(){return copy(pose);},
   get status(){
-   const m=simulation.metrics,canGrip=!m.grasped&&gripState(pose)==='open'&&gripCandidate(simulation.handPose,simulation.objectPose,simulation.objectPoints).valid;
+   const m=simulation.metrics,candidate=gripCandidate(simulation.handPose,simulation.objectPose,simulation.objectPoints),canGrip=!m.grasped&&gripState(pose)==='open'&&candidate.valid;
    const label=task.scenario.objectLabel||task.id;
-   return {objectPose:copy(simulation.objectPose),grasped:m.grasped,gripperGap:m.gripperGap,assisted:m.gripAssisted,ready:canGrip,fault:fault?{...fault}:null,
-    message:fault?`Point ${fault.index+1} is blocked. Adjust a joint or the base to correct it. ${fault.message}`:m.grasped?`Holding ${label}${m.gripAssisted?' · grip assist':''}`:canGrip?`Ready to grip ${label} · press Close`:gripState(pose)==='closed'?'Gripper empty · open and move closer':m.engaged?(m.destinationSupported?`${label} landed on the destination · test to finish`:`${label} released · pick up again if it missed`):'Gripper open · move around the object'};
+   return {objectPose:copy(simulation.objectPose),grasped:m.grasped,gripperGap:m.gripperGap,gripperCenter:m.gripperCenter,assisted:m.gripAssisted,ready:canGrip,fault:fault?{...fault}:null,
+    message:fault?`Point ${fault.index+1} is blocked. Adjust a joint or the base to correct it. ${fault.message}`:m.grasped?`Holding ${label}${m.gripAssisted?' · grip assist':''}`:canGrip?`Ready to grip ${label} · press Close`:gripState(pose)==='closed'?'Gripper empty · open and move closer':m.engaged?(m.destinationSupported?`${label} landed on the destination · test to finish`:`${label} released · pick up again if it missed`):`Gripper open · ${candidate.message||'move around the object'}`};
   },
   dispose(){if(!disposed){simulation.dispose();disposed=true;}}
  };
