@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "students": [
+    {
+      "id": "angela",
+      "name": "Angela",
+      "file": "angela.json"
+    },
+    {
+      "id": "easonn",
+      "name": "Easonn",
+      "file": "easonn.json"
+    },
+    {
+      "id": "eric-h",
+      "name": "Eric H",
+      "file": "eric-h.json"
+    },
+    {
+      "id": "jefferson",
+      "name": "Jefferson",
+      "file": "jefferson.json"
+    },
+    {
+      "id": "louisa",
+      "name": "Louisa",
+      "file": "louisa.json"
+    },
+    {
+      "id": "mia",
+      "name": "Mia",
+      "file": "mia.json"
+    },
+    {
+      "id": "zoe",
+      "name": "Zoe",
+      "file": "zoe.json"
+    }
+  ]
+}

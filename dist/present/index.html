@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Student Presentations · Home Helper Lab</title>
+ <meta name="description" content="Explain a robot design, play its recorded task, and discuss the result. Seven student projects, three tasks each.">
+ <link rel="stylesheet" href="./presentation.css?v=1">
+</head>
+<body>
+ <header class="topbar">
+  <a class="brand" href="../"><span class="brand-mark">R<span>·</span></span><span>Home Helper Lab<small>BNTA · STUDENT PRESENTATIONS</small></span></a>
+  <div class="student-picker"><label for="student">Presenting</label><select id="student" disabled aria-label="Select student"><option>Loading students…</option></select></div>
+  <span class="collection" id="collection">Seven students. Three tasks each.</span>
+  <button id="fullscreen" class="header-button">Full screen</button>
+ </header>
+ <main>
+  <aside aria-label="Presentation guide">
+   <nav class="tasks" aria-label="Choose task"><button data-task="parcel" aria-pressed="true" disabled>Package</button><button data-task="plant" aria-pressed="false" disabled>Pot</button><button data-task="bin" aria-pressed="false" disabled>Bin</button></nav>
+   <div class="guide-body"><div class="task-heading"><p class="eyebrow" id="taskNumber">TASK 1 OF 3</p><h1 id="taskTitle">Bring the package inside</h1><p id="taskBrief">From the doorstep to the indoor shelf.</p></div>
+   <div class="phases" role="group" aria-label="Presentation stages"><button data-phase="explain" aria-pressed="true" disabled>Explain</button><button data-phase="play" aria-pressed="false" disabled>Play</button><button data-phase="discuss" aria-pressed="false" disabled>Discuss</button></div>
+   <section class="prompt" aria-live="polite"><span class="prompt-kicker" id="promptKicker">YOUR DESIGN CHOICES</span><h2 id="promptTitle">Explain the arm</h2><div id="promptBody"><p>Choose a student to begin.</p></div></section>
+   <section class="design-facts" aria-label="Saved arm design"><div class="stats"><div><strong id="jointCount">—</strong><span>arm joints</span></div><div><strong id="linkLength">—</strong><span>cm of links</span></div></div><p id="baseType" class="base-type"></p><details id="linkDetails"><summary>Joint directions &amp; link lengths</summary><div id="jointList"></div></details></section>
+   <details class="saved-feedback" id="savedFeedback"><summary>Feedback saved in this file</summary><p id="savedMessage"></p><button id="savedFinish" disabled>Show saved finish</button><p class="muted">The JSON stores robot movements and the final object pose, not a video. Playback reconstructs object motion; the saved finish preserves the student’s original result.</p></details>
+   </div><div class="next-section"><span id="presentationProgress">Explain, play, then discuss each task.</span><button id="nextTask" disabled>Next: pot</button></div>
+  </aside>
+  <section class="presentation" aria-label="Robot presentation">
+   <div class="viewport" id="view">
+    <div class="view-toolbar"><div class="view-switch" role="group" aria-label="Scene view"><button id="armView" aria-pressed="true" disabled>Arm design</button><button id="homeView" aria-pressed="false" disabled>In the home</button></div><div class="camera-actions"><button id="focusRobot" disabled>Fit robot</button><button id="focusObject" disabled>Show object</button></div></div>
+    <div class="scene-caption"><span class="view-tag" id="viewTag">EXPLAIN THE DESIGN</span><strong id="sceneTitle">Student robot</strong><span id="sceneSubtitle">Drag to orbit · scroll or pinch to zoom</span></div>
+    <div class="scene-badge" id="sceneBadge">Saved design</div>
+    <button class="follow" id="followRobot" aria-pressed="true" disabled>Follow robot</button>
+    <div class="loading" id="loading" role="status"><strong>Preparing the presentations…</strong><span>Your students’ recordings are already included.</span></div>
+   </div>
+   <div class="player" aria-label="Playback controls">
+    <div class="timeline"><span id="elapsed">0:00</span><input id="timeline" type="range" min="0" max="1" step="any" value="0" aria-label="Playback position" disabled><span id="duration">0:00</span></div>
+    <div class="transport"><div class="play-actions"><button id="playPause" class="primary" disabled>Play package</button><button id="restart" disabled>Restart</button></div><span id="moveStatus" class="move-status" role="status">Ready for the explanation</span><label class="speed-label" for="speed">Speed<select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+   </div>
+  </section>
+ </main>
+ <div id="toast" role="status" aria-live="polite"></div>
+ <script>window.presentationFail=function(error){var el=document.getElementById('loading');el.hidden=false;el.textContent='';var title=document.createElement('strong');title.textContent='The presentation could not load';var detail=document.createElement('span');detail.textContent=String(error&&error.message||error).slice(0,240);var retry=document.createElement('button');retry.textContent='Reload presentations';retry.onclick=function(){location.reload()};el.append(title,detail,retry);};</script>
+ <script type="module">import('./main.js?v=1').catch(window.presentationFail);</script>
+ <noscript>Enable JavaScript to view the student presentations.</noscript>
+</body>
+</html>

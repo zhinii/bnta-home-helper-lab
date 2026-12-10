@@ -2,6 +2,14 @@
 
 A browser-based Grade 7 robot design and programming tool. Live: https://zhinii.github.io/bnta-home-helper-lab/
 
+## Student presentations
+
+Open https://zhinii.github.io/bnta-home-helper-lab/present/ for the separate playback-only classroom version. Angela, Easonn, Eric H, Jefferson, Louisa, Mia and Zoe are preloaded. Choose a student, explain the saved arm design, play the package recording, then discuss it before advancing to pot and bin. Orbit/zoom, joint specifications, pause, restart, scrubbing, full screen and 0.5×–2× speeds are available. The original design/programming app remains at the main link.
+
+This page presents complete recorded robot paths without regrading or stopping at collisions. Original feedback and the saved final object pose remain available under **Feedback saved in this file → Show saved finish**. JSON projects contain commands and a final object pose, not a video: intermediate object motion is reconstructed using the current simulator. Missing gripper commands are not invented. For example, Angela's pot path contains only open-gripper commands, so its animated object path differs from its saved final pose.
+
+The minimized source recordings are in `presentation-recordings/`. Rebuild the deterministic object tracks with `node qa/build-presentations.mjs`; verify with `node --experimental-vm-modules qa/presentation-tests.mjs`. The published player uses only local graphics libraries and precomputed tracks, with no runtime physics engine or database. It downloads the selected student's file on demand. See `qa/2026-12-10-student-presentations.md` for verification and fidelity limits.
+
 ## Student sequence
 
 1. **Package:** begin with the supplied mobile base and zero links. Add joints and links, checking the scaled side/top diagrams and live 3D view. Try a three-axis arm.
