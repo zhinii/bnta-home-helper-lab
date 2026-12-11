@@ -4,24 +4,29 @@
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Student Presentations · Home Helper Lab</title>
  <meta name="description" content="Explain a robot design, play its recorded task, and discuss the result. Seven student projects, three tasks each.">
- <link rel="stylesheet" href="./presentation.css?v=1">
+ <link rel="stylesheet" href="./presentation.css?v=2">
 </head>
 <body>
  <header class="topbar">
   <a class="brand" href="../"><span class="brand-mark">R<span>·</span></span><span>Home Helper Lab<small>BNTA · STUDENT PRESENTATIONS</small></span></a>
   <div class="student-picker"><label for="student">Presenting</label><select id="student" disabled aria-label="Select student"><option>Loading students…</option></select></div>
   <span class="collection" id="collection">Seven students. Three tasks each.</span>
+  <button id="allDesigns" class="header-button" hidden>All designs</button>
   <button id="fullscreen" class="header-button">Full screen</button>
  </header>
- <main>
+ <section id="dashboard" class="dashboard" aria-labelledby="dashboardTitle">
+  <div class="dashboard-heading"><div><p class="eyebrow">STUDENT SHOWCASE</p><h1 id="dashboardTitle" tabindex="-1">Three designs. Three tasks.</h1><p>Choose an arm, explain your design, then play its task.</p></div><span id="dashboardProgress" class="dashboard-progress" role="status">0 of 3 playbacks shown</span></div>
+  <div id="designCards" class="design-cards" aria-label="Choose an arm design"></div>
+  <p class="dashboard-note">After each playback, return here to choose another design. You can revisit any task.</p>
+ </section>
+ <main id="presentationScreen" hidden>
   <aside aria-label="Presentation guide">
-   <nav class="tasks" aria-label="Choose task"><button data-task="parcel" aria-pressed="true" disabled>Package</button><button data-task="plant" aria-pressed="false" disabled>Pot</button><button data-task="bin" aria-pressed="false" disabled>Bin</button></nav>
    <div class="guide-body"><div class="task-heading"><p class="eyebrow" id="taskNumber">TASK 1 OF 3</p><h1 id="taskTitle">Bring the package inside</h1><p id="taskBrief">From the doorstep to the indoor shelf.</p></div>
    <div class="phases" role="group" aria-label="Presentation stages"><button data-phase="explain" aria-pressed="true" disabled>Explain</button><button data-phase="play" aria-pressed="false" disabled>Play</button><button data-phase="discuss" aria-pressed="false" disabled>Discuss</button></div>
    <section class="prompt" aria-live="polite"><span class="prompt-kicker" id="promptKicker">YOUR DESIGN CHOICES</span><h2 id="promptTitle">Explain the arm</h2><div id="promptBody"><p>Choose a student to begin.</p></div></section>
    <section class="design-facts" aria-label="Saved arm design"><div class="stats"><div><strong id="jointCount">—</strong><span>arm joints</span></div><div><strong id="linkLength">—</strong><span>cm of links</span></div></div><p id="baseType" class="base-type"></p><details id="linkDetails"><summary>Joint directions &amp; link lengths</summary><div id="jointList"></div></details></section>
    <details class="saved-feedback" id="savedFeedback"><summary>Feedback saved in this file</summary><p id="savedMessage"></p><button id="savedFinish" disabled>Show saved finish</button><p class="muted">The JSON stores robot movements and the final object pose, not a video. Playback reconstructs object motion; the saved finish preserves the student’s original result.</p></details>
-   </div><div class="next-section"><span id="presentationProgress">Explain, play, then discuss each task.</span><button id="nextTask" disabled>Next: pot</button></div>
+   </div><div class="next-section"><span id="presentationProgress">Explain, play, then discuss each task.</span><button id="nextTask" disabled>Back to all designs</button></div>
   </aside>
   <section class="presentation" aria-label="Robot presentation">
    <div class="viewport" id="view">
@@ -29,7 +34,7 @@
     <div class="scene-caption"><span class="view-tag" id="viewTag">EXPLAIN THE DESIGN</span><strong id="sceneTitle">Student robot</strong><span id="sceneSubtitle">Drag to orbit · scroll or pinch to zoom</span></div>
     <div class="scene-badge" id="sceneBadge">Saved design</div>
     <button class="follow" id="followRobot" aria-pressed="true" disabled>Follow robot</button>
-    <div class="loading" id="loading" role="status"><strong>Preparing the presentations…</strong><span>Your students’ recordings are already included.</span></div>
+
    </div>
    <div class="player" aria-label="Playback controls">
     <div class="timeline"><span id="elapsed">0:00</span><input id="timeline" type="range" min="0" max="1" step="any" value="0" aria-label="Playback position" disabled><span id="duration">0:00</span></div>
@@ -37,9 +42,14 @@
    </div>
   </section>
  </main>
+ <dialog id="playbackComplete" aria-labelledby="completeTitle" aria-describedby="completeBody">
+  <span class="completion-label">PLAYBACK FINISHED</span><h2 id="completeTitle">Time to discuss</h2><p id="completeBody"></p>
+  <div class="completion-actions"><button id="returnToDashboard" class="primary" autofocus>Back to all designs</button><button id="stayAndDiscuss">Stay and discuss</button></div>
+ </dialog>
+<div class="loading" id="loading" role="status"><strong>Preparing the presentations…</strong><span>Your students’ recordings are already included.</span></div>
  <div id="toast" role="status" aria-live="polite"></div>
  <script>window.presentationFail=function(error){var el=document.getElementById('loading');el.hidden=false;el.textContent='';var title=document.createElement('strong');title.textContent='The presentation could not load';var detail=document.createElement('span');detail.textContent=String(error&&error.message||error).slice(0,240);var retry=document.createElement('button');retry.textContent='Reload presentations';retry.onclick=function(){location.reload()};el.append(title,detail,retry);};</script>
- <script type="module">import('./main.js?v=1').catch(window.presentationFail);</script>
+ <script type="module">import('./main.js?v=2').catch(window.presentationFail);</script>
  <noscript>Enable JavaScript to view the student presentations.</noscript>
 </body>
 </html>
